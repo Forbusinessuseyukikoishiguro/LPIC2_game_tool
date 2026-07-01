@@ -1,0 +1,1775 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LTタイマー v7 🐰 by YukikoIshiguro</title>
+<meta name="description" content="研修講師・LT司会・勉強会ファシリテーター向け タイマー＆ガラポンツール">
+<meta name="author" content="YukikoIshiguro">
+
+<!-- 
+==========================================================
+  LTタイマー v7
+  Author: YukikoIshiguro (うさうさ先生 🐰)
+  License: 個人利用・社内利用は無償でOK / 再配布は要相談
+  Single HTML / no framework / works offline (除く Google Fonts)
+==========================================================
+-->
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&family=M+PLUS+Rounded+1c:wght@500;700;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --org: #E8651A;
+  --org-light: #F47B3A;
+  --org-soft: #FFB07A;
+  --org-dark: #B84A0F;
+  --gold: #F5A623;
+  --gold-light: #FFC857;
+  --cream: #FFF8F1;
+  --cream-dark: #FBE9D2;
+  --ink: #2A1810;
+  --ink-soft: #5A3A28;
+  --paper: #FFFFFF;
+  --line: rgba(232, 101, 26, 0.15);
+  --success: #4ADE80;
+  --warning: #F59E0B;
+  --danger: #EF4444;
+  --shadow-sm: 0 2px 8px rgba(232,101,26,.08);
+  --shadow-md: 0 4px 20px rgba(232,101,26,.12), 0 1px 3px rgba(42,24,16,.06);
+  --shadow-lg: 0 12px 40px rgba(232,101,26,.18), 0 2px 8px rgba(42,24,16,.08);
+  --shadow-xl: 0 24px 60px rgba(232,101,26,.22), 0 4px 12px rgba(42,24,16,.1);
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 24px;
+  --radius-xl: 32px;
+  --font-display: 'M PLUS Rounded 1c', 'Zen Kaku Gothic New', sans-serif;
+  --font-body: 'Zen Kaku Gothic New', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Courier New', monospace;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body { height: 100%; }
+
+body {
+  font-family: var(--font-body);
+  background: var(--cream);
+  color: var(--ink);
+  min-height: 100vh;
+  background-image:
+    radial-gradient(at 10% 0%, rgba(245,166,35,.10) 0px, transparent 50%),
+    radial-gradient(at 90% 100%, rgba(232,101,26,.07) 0px, transparent 50%),
+    radial-gradient(at 50% 50%, rgba(255,200,87,.04) 0px, transparent 50%);
+  background-attachment: fixed;
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+  border: none;
+  background: none;
+  color: inherit;
+}
+
+input, select {
+  font-family: inherit;
+  font-size: inherit;
+}
+
+/* ============ Layout ============ */
+.app {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 24px 20px 48px;
+}
+
+@media (max-width: 768px) {
+  .app { padding: 16px 12px 32px; }
+}
+
+/* ============ Header ============ */
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 24px;
+  padding: 20px 24px;
+  background: var(--paper);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+  border: 2px solid var(--line);
+  position: relative;
+  overflow: hidden;
+}
+
+.header::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, var(--org) 0%, var(--gold) 50%, var(--org) 100%);
+  background-size: 200% 100%;
+  animation: shimmer 4s ease-in-out infinite;
+}
+
+@keyframes shimmer {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.brand-mark {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--org) 0%, var(--gold) 100%);
+  display: grid;
+  place-items: center;
+  font-size: 28px;
+  box-shadow: var(--shadow-sm);
+  animation: pulse-glow 3s ease-in-out infinite;
+}
+
+@keyframes pulse-glow {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(232,101,26,.4); }
+  50% { box-shadow: 0 0 0 8px rgba(232,101,26,0); }
+}
+
+.brand-text h1 {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 900;
+  color: var(--org-dark);
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.brand-text .tagline {
+  font-size: 11px;
+  color: var(--ink-soft);
+  margin-top: 2px;
+  letter-spacing: 0.05em;
+}
+
+.header-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.btn {
+  padding: 10px 18px;
+  border-radius: var(--radius-md);
+  font-weight: 700;
+  font-size: 14px;
+  transition: all .2s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 2px solid transparent;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, var(--org) 0%, var(--org-light) 100%);
+  color: white;
+  box-shadow: var(--shadow-sm);
+}
+.btn-primary:hover { transform: translateY(-1px); box-shadow: var(--shadow-md); }
+.btn-primary:active { transform: translateY(0); }
+
+.btn-ghost {
+  background: var(--cream-dark);
+  color: var(--org-dark);
+  border-color: var(--line);
+}
+.btn-ghost:hover { background: var(--paper); border-color: var(--org-light); }
+
+.btn-danger {
+  background: var(--danger);
+  color: white;
+}
+.btn-danger:hover { filter: brightness(1.1); }
+
+.btn-success {
+  background: var(--success);
+  color: white;
+}
+
+/* ============ Mode Selector ============ */
+.mode-section {
+  background: var(--paper);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  margin-bottom: 24px;
+  box-shadow: var(--shadow-sm);
+  border: 2px solid var(--line);
+}
+
+.section-title {
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 900;
+  color: var(--org-dark);
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  letter-spacing: 0.02em;
+}
+
+.section-title::before {
+  content: '';
+  width: 4px;
+  height: 18px;
+  background: linear-gradient(180deg, var(--org), var(--gold));
+  border-radius: 2px;
+}
+
+.mode-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 10px;
+}
+
+.mode-btn {
+  background: var(--cream);
+  border: 2px solid var(--line);
+  border-radius: var(--radius-md);
+  padding: 12px 10px;
+  text-align: left;
+  transition: all .15s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.mode-btn:hover {
+  border-color: var(--org-light);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-sm);
+}
+
+.mode-btn.active {
+  background: linear-gradient(135deg, var(--org) 0%, var(--org-light) 100%);
+  color: white;
+  border-color: var(--org-dark);
+  box-shadow: var(--shadow-md);
+}
+
+.mode-btn.active .mode-time { color: rgba(255,255,255,.85); }
+
+.mode-name {
+  font-weight: 700;
+  font-size: 13px;
+  line-height: 1.3;
+  margin-bottom: 4px;
+}
+
+.mode-time {
+  font-size: 11px;
+  color: var(--ink-soft);
+  font-family: var(--font-mono);
+}
+
+/* ============ Timer Display ============ */
+.timer-card {
+  background: linear-gradient(135deg, var(--paper) 0%, var(--cream) 100%);
+  border-radius: var(--radius-xl);
+  padding: 36px 24px;
+  margin-bottom: 24px;
+  box-shadow: var(--shadow-lg);
+  border: 2px solid var(--line);
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.timer-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 0%, rgba(245,166,35,.08) 0px, transparent 60%);
+  pointer-events: none;
+}
+
+.current-mode-label {
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--org-dark);
+  margin-bottom: 8px;
+  letter-spacing: 0.05em;
+}
+
+.current-presenter {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--ink);
+  min-height: 28px;
+  margin-bottom: 12px;
+}
+
+.timer-display {
+  font-family: var(--font-mono);
+  font-size: clamp(72px, 18vw, 144px);
+  font-weight: 700;
+  color: var(--ink);
+  letter-spacing: -0.04em;
+  line-height: 1;
+  margin: 8px 0 16px;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 4px 12px rgba(232,101,26,.08);
+  transition: color .3s ease;
+}
+
+.timer-display.warning { color: var(--warning); }
+.timer-display.danger {
+  color: var(--danger);
+  animation: pulse-danger 1s ease-in-out infinite;
+}
+
+@keyframes pulse-danger {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.6; }
+}
+
+.timer-progress {
+  height: 8px;
+  background: var(--cream-dark);
+  border-radius: 999px;
+  overflow: hidden;
+  margin: 16px auto 24px;
+  max-width: 600px;
+}
+
+.timer-progress-bar {
+  height: 100%;
+  background: linear-gradient(90deg, var(--org) 0%, var(--gold) 100%);
+  border-radius: 999px;
+  transition: width 1s linear;
+  position: relative;
+  overflow: hidden;
+}
+
+.timer-progress-bar::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.3), transparent);
+  animation: progress-shine 2s linear infinite;
+}
+
+@keyframes progress-shine {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+
+.timer-controls {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.btn-lg {
+  padding: 14px 28px;
+  font-size: 16px;
+  border-radius: var(--radius-lg);
+  min-width: 120px;
+}
+
+.timer-meta {
+  display: flex;
+  justify-content: center;
+  gap: 24px;
+  margin-top: 16px;
+  flex-wrap: wrap;
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+
+.timer-meta span {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  color: var(--org-dark);
+}
+
+/* ============ Controls Panel ============ */
+.controls-panel {
+  background: var(--paper);
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  margin-bottom: 24px;
+  box-shadow: var(--shadow-sm);
+  border: 2px solid var(--line);
+}
+
+.controls-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+@media (max-width: 640px) {
+  .controls-grid { grid-template-columns: 1fr; }
+}
+
+.slider-group label {
+  display: flex;
+  justify-content: space-between;
+  font-weight: 700;
+  font-size: 13px;
+  margin-bottom: 8px;
+  color: var(--ink-soft);
+}
+
+.slider-group label .value {
+  font-family: var(--font-mono);
+  color: var(--org-dark);
+  background: var(--cream-dark);
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+}
+
+input[type="range"] {
+  width: 100%;
+  -webkit-appearance: none;
+  height: 8px;
+  background: var(--cream-dark);
+  border-radius: 999px;
+  outline: none;
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--org) 0%, var(--gold) 100%);
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(232,101,26,.3);
+  border: 2px solid white;
+  transition: transform .15s;
+}
+
+input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.15); }
+
+input[type="range"]::-moz-range-thumb {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--org) 0%, var(--gold) 100%);
+  cursor: pointer;
+  border: 2px solid white;
+}
+
+/* ============ Roster (LT Mode) ============ */
+.roster-section {
+  background: var(--paper);
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  margin-bottom: 24px;
+  box-shadow: var(--shadow-sm);
+  border: 2px solid var(--line);
+}
+
+.roster-add {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+
+.roster-add input {
+  flex: 1;
+  min-width: 200px;
+  padding: 10px 14px;
+  border: 2px solid var(--line);
+  border-radius: var(--radius-md);
+  font-size: 14px;
+  background: var(--cream);
+  transition: border-color .15s;
+}
+
+.roster-add input:focus {
+  outline: none;
+  border-color: var(--org);
+  background: var(--paper);
+}
+
+.roster-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 360px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.roster-list::-webkit-scrollbar { width: 6px; }
+.roster-list::-webkit-scrollbar-track { background: var(--cream-dark); border-radius: 3px; }
+.roster-list::-webkit-scrollbar-thumb { background: var(--org-light); border-radius: 3px; }
+
+.roster-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  background: var(--cream);
+  border: 2px solid transparent;
+  border-radius: var(--radius-md);
+  transition: all .15s;
+}
+
+.roster-item:hover { background: var(--cream-dark); }
+
+.roster-item.current {
+  background: linear-gradient(135deg, var(--gold-light) 0%, var(--org-soft) 100%);
+  border-color: var(--org);
+  box-shadow: var(--shadow-sm);
+}
+
+.roster-item.done {
+  opacity: 0.5;
+  background: var(--cream-dark);
+}
+
+.roster-item.done .roster-name {
+  text-decoration: line-through;
+}
+
+.roster-index {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 12px;
+  color: var(--ink-soft);
+  min-width: 24px;
+}
+
+.roster-name {
+  flex: 1;
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.roster-name input {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 4px 8px;
+  background: white;
+}
+
+.roster-actions {
+  display: flex;
+  gap: 4px;
+}
+
+.icon-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  font-size: 14px;
+  background: transparent;
+  color: var(--ink-soft);
+  transition: all .15s;
+}
+
+.icon-btn:hover {
+  background: var(--paper);
+  color: var(--org);
+  transform: scale(1.1);
+}
+
+.icon-btn.danger:hover { color: var(--danger); }
+
+.roster-toolbar {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+  flex-wrap: wrap;
+}
+
+.btn-sm {
+  padding: 6px 12px;
+  font-size: 12px;
+  border-radius: var(--radius-sm);
+}
+
+/* ============ Utility Cards ============ */
+.utility-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 20px;
+  margin-bottom: 24px;
+}
+
+.utility-card {
+  background: var(--paper);
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  box-shadow: var(--shadow-sm);
+  border: 2px solid var(--line);
+  display: flex;
+  flex-direction: column;
+}
+
+.utility-card h3 {
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 900;
+  color: var(--org-dark);
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.utility-card p.desc {
+  font-size: 12px;
+  color: var(--ink-soft);
+  margin-bottom: 14px;
+}
+
+/* ============ Garapon ============ */
+.garapon-display {
+  background: linear-gradient(135deg, var(--cream-dark) 0%, var(--cream) 100%);
+  border: 2px dashed var(--org-light);
+  border-radius: var(--radius-md);
+  padding: 24px;
+  text-align: center;
+  margin-bottom: 12px;
+  min-height: 80px;
+  display: grid;
+  place-items: center;
+}
+
+.garapon-name {
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 900;
+  color: var(--org-dark);
+  letter-spacing: 0.02em;
+  transition: opacity .1s;
+}
+
+.garapon-name.spinning {
+  opacity: 0.4;
+}
+
+.garapon-history {
+  font-size: 11px;
+  color: var(--ink-soft);
+  margin-top: 8px;
+  max-height: 60px;
+  overflow-y: auto;
+}
+
+.garapon-history-item {
+  display: inline-block;
+  background: var(--cream-dark);
+  padding: 2px 8px;
+  border-radius: 999px;
+  margin: 2px;
+  font-family: var(--font-mono);
+}
+
+.garapon-options {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 10px;
+  font-size: 12px;
+}
+
+input[type="checkbox"] {
+  accent-color: var(--org);
+  width: 16px;
+  height: 16px;
+}
+
+/* ============ Template Buttons ============ */
+.template-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.template-btn {
+  text-align: left;
+  padding: 12px 14px;
+  background: var(--cream);
+  border: 2px solid var(--line);
+  border-radius: var(--radius-md);
+  transition: all .15s;
+}
+
+.template-btn:hover {
+  background: var(--paper);
+  border-color: var(--org-light);
+  transform: translateX(2px);
+}
+
+.template-btn .template-label {
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--org-dark);
+  margin-bottom: 4px;
+  display: flex;
+  justify-content: space-between;
+}
+
+.template-btn .template-preview {
+  font-size: 11px;
+  color: var(--ink-soft);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ============ Modal ============ */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(42, 24, 16, 0.6);
+  backdrop-filter: blur(8px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+  animation: fadeIn .2s ease;
+}
+
+.modal-backdrop.active { display: flex; }
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.modal {
+  background: var(--paper);
+  border-radius: var(--radius-xl);
+  padding: 32px;
+  max-width: 480px;
+  width: calc(100% - 32px);
+  box-shadow: var(--shadow-xl);
+  border: 3px solid var(--line);
+  animation: slideUp .3s cubic-bezier(.34, 1.56, .64, 1);
+}
+
+@keyframes slideUp {
+  from { transform: translateY(20px) scale(.95); opacity: 0; }
+  to { transform: translateY(0) scale(1); opacity: 1; }
+}
+
+.modal-title {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 900;
+  color: var(--org-dark);
+  margin-bottom: 8px;
+}
+
+.modal-body {
+  color: var(--ink-soft);
+  margin-bottom: 20px;
+  line-height: 1.7;
+}
+
+.modal-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+/* ============ Focus Mode ============ */
+.focus-mode {
+  position: fixed;
+  inset: 0;
+  background: linear-gradient(135deg, var(--org-dark) 0%, var(--org) 50%, var(--gold) 100%);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 200;
+  color: white;
+  text-align: center;
+  flex-direction: column;
+  padding: 32px;
+  animation: fadeIn .3s ease;
+}
+
+.focus-mode.active { display: flex; }
+
+.focus-icon {
+  font-size: 96px;
+  margin-bottom: 16px;
+  animation: focus-pulse 2s ease-in-out infinite;
+}
+
+@keyframes focus-pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.1); }
+}
+
+.focus-title {
+  font-family: var(--font-display);
+  font-size: clamp(32px, 8vw, 64px);
+  font-weight: 900;
+  margin-bottom: 16px;
+  letter-spacing: -0.02em;
+}
+
+.focus-subtitle {
+  font-size: clamp(16px, 3vw, 24px);
+  margin-bottom: 32px;
+  opacity: 0.9;
+}
+
+.focus-timer {
+  font-family: var(--font-mono);
+  font-size: clamp(64px, 14vw, 120px);
+  font-weight: 700;
+  margin-bottom: 32px;
+  text-shadow: 0 8px 24px rgba(0,0,0,.2);
+  font-variant-numeric: tabular-nums;
+}
+
+.btn-exit-focus {
+  background: rgba(255,255,255,.2);
+  color: white;
+  backdrop-filter: blur(10px);
+  border: 2px solid rgba(255,255,255,.4);
+}
+
+/* ============ Toast ============ */
+.toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%) translateY(100px);
+  background: var(--ink);
+  color: white;
+  padding: 12px 24px;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 14px;
+  box-shadow: var(--shadow-lg);
+  z-index: 300;
+  opacity: 0;
+  transition: all .3s ease;
+  pointer-events: none;
+}
+
+.toast.show {
+  transform: translateX(-50%) translateY(0);
+  opacity: 1;
+}
+
+/* ============ Footer ============ */
+.footer {
+  margin-top: 32px;
+  padding: 20px;
+  text-align: center;
+  font-size: 12px;
+  color: var(--ink-soft);
+  border-top: 1px dashed var(--line);
+}
+
+.footer-brand {
+  color: var(--org);
+  font-weight: 700;
+}
+
+/* ============ Confetti for celebrations ============ */
+.confetti-container {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 90;
+}
+
+.confetti {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  background: var(--org);
+  top: -10px;
+  animation: fall 3s linear forwards;
+}
+
+@keyframes fall {
+  to {
+    transform: translateY(110vh) rotate(720deg);
+    opacity: 0;
+  }
+}
+
+/* ============ Mobile Tweaks ============ */
+@media (max-width: 640px) {
+  .modal { padding: 24px 20px; }
+  .timer-card { padding: 24px 16px; }
+  .mode-grid { grid-template-columns: repeat(2, 1fr); }
+  .header { padding: 16px; }
+}
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- ============ Header ============ -->
+  <header class="header">
+    <div class="brand">
+      <div class="brand-mark">🐰</div>
+      <div class="brand-text">
+        <h1>LTタイマー v7</h1>
+        <div class="tagline">研修・LT・勉強会のすべてに / by うさうさ先生</div>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-ghost" id="helpBtn">🆘 困ったら相談</button>
+      <button class="btn btn-primary" id="focusModeBtn">🔇 集中モード</button>
+    </div>
+  </header>
+
+  <!-- ============ Mode Selector ============ -->
+  <section class="mode-section">
+    <div class="section-title">📋 モード選択（16種）</div>
+    <div class="mode-grid" id="modeGrid"></div>
+  </section>
+
+  <!-- ============ Timer Display ============ -->
+  <section class="timer-card">
+    <div class="current-mode-label" id="currentModeLabel">モードを選択してください</div>
+    <div class="current-presenter" id="currentPresenter">&nbsp;</div>
+    <div class="timer-display" id="timerDisplay">00:00</div>
+    <div class="timer-progress"><div class="timer-progress-bar" id="progressBar" style="width:0%"></div></div>
+    <div class="timer-controls">
+      <button class="btn btn-primary btn-lg" id="startBtn">▶ スタート</button>
+      <button class="btn btn-ghost btn-lg" id="pauseBtn" style="display:none">⏸ 一時停止</button>
+      <button class="btn btn-ghost btn-lg" id="resetBtn">↺ リセット</button>
+      <button class="btn btn-success btn-lg" id="nextBtn" style="display:none">⏭ 次の人へ</button>
+    </div>
+    <div class="timer-meta" id="timerMeta"></div>
+  </section>
+
+  <!-- ============ LT Controls ============ -->
+  <section class="controls-panel" id="ltControls" style="display:none">
+    <div class="section-title">🎤 LTモード設定</div>
+    <div class="controls-grid">
+      <div class="slider-group">
+        <label>👥 人数 <span class="value" id="ltCountVal">5名</span></label>
+        <input type="range" id="ltCountSlider" min="1" max="30" value="5">
+      </div>
+      <div class="slider-group">
+        <label>⏱ 1人あたりの時間 <span class="value" id="ltSecVal">180秒</span></label>
+        <input type="range" id="ltSecSlider" min="30" max="300" value="180" step="10">
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ Roster ============ -->
+  <section class="roster-section" id="rosterSection" style="display:none">
+    <div class="section-title">📝 LT名簿 / 発表順</div>
+    <div class="roster-add">
+      <input type="text" id="rosterInput" placeholder="名前を入力してEnter（例：山田さん）" maxlength="40">
+      <button class="btn btn-primary" id="rosterAddBtn">＋ 追加</button>
+    </div>
+    <div class="roster-list" id="rosterList"></div>
+    <div class="roster-toolbar">
+      <button class="btn btn-ghost btn-sm" id="shuffleBtn">🔀 発表順シャッフル</button>
+      <button class="btn btn-ghost btn-sm" id="resetOrderBtn">↻ 進行状況リセット</button>
+      <button class="btn btn-ghost btn-sm" id="clearRosterBtn">🗑 全削除</button>
+    </div>
+  </section>
+
+  <!-- ============ Utility Cards ============ -->
+  <section class="utility-grid">
+    <!-- ガラポン -->
+    <div class="utility-card">
+      <h3>🎰 ガラポン（ランダム指名）</h3>
+      <p class="desc">口頭試問の「誰に聞こうかな」を解決。Fisher-Yates で公正にシャッフル。</p>
+      <div class="garapon-display">
+        <div class="garapon-name" id="garaponName">スタート待ち</div>
+      </div>
+      <div class="garapon-options">
+        <label style="display:flex;align-items:center;gap:6px;cursor:pointer">
+          <input type="checkbox" id="garaponExclude" checked> 既出を除外
+        </label>
+      </div>
+      <div style="display:flex;gap:8px;margin-bottom:8px">
+        <button class="btn btn-primary" id="garaponSpinBtn" style="flex:1">🎲 回す</button>
+        <button class="btn btn-ghost btn-sm" id="garaponClearBtn">履歴クリア</button>
+      </div>
+      <div class="garapon-history" id="garaponHistory"></div>
+    </div>
+
+    <!-- 質問対応テンプレ -->
+    <div class="utility-card">
+      <h3>💬 質問対応テンプレ</h3>
+      <p class="desc">咄嗟の返答に困ったら。クリックでコピーして口頭で使えます。</p>
+      <div class="template-buttons" id="templateButtons"></div>
+    </div>
+  </section>
+
+  <!-- ============ Footer ============ -->
+  <footer class="footer">
+    <div><span class="footer-brand">LTタイマー v7</span> &nbsp;|&nbsp; by <span class="footer-brand">YukikoIshiguro（うさうさ先生 🐰）</span></div>
+    <div style="margin-top:6px">「面白きこともなき世を面白く」 / 個人利用・社内研修利用OK / 再配布は要相談</div>
+    <div style="margin-top:6px;opacity:.7">Single HTML / Vanilla JS / Works Offline</div>
+  </footer>
+
+</div>
+
+<!-- ============ Modals ============ -->
+
+<!-- 困ったら相談 -->
+<div class="modal-backdrop" id="helpModal">
+  <div class="modal">
+    <div class="modal-title">🆘 困ったら相談してね</div>
+    <div class="modal-body">
+      <p style="margin-bottom:12px"><strong>一人で抱え込まないで。</strong></p>
+      <p style="margin-bottom:12px">研修中に困ったときの相談先：</p>
+      <ul style="padding-left:20px;line-height:2">
+        <li>👤 メイン講師 / TL</li>
+        <li>📋 HR / 研修運営担当</li>
+        <li>🤖 Claude（AI壁打ち）：<code>claude.ai</code></li>
+        <li>📚 社内ナレッジ / FAQ</li>
+      </ul>
+      <p style="margin-top:14px;font-size:13px;opacity:.8">迷ったときは「すぐ報連相」が正解です。</p>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-primary" data-close>わかった、ありがとう</button>
+    </div>
+  </div>
+</div>
+
+<!-- 時間オーバー -->
+<div class="modal-backdrop" id="overtimeModal">
+  <div class="modal">
+    <div class="modal-title">⏰ 時間オーバーです</div>
+    <div class="modal-body">
+      発表者 <strong id="overtimePresenter"></strong> の持ち時間が終わりました。<br>
+      どうしますか？
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="overtimeExtend">+30秒 延長</button>
+      <button class="btn btn-ghost" id="overtimeExtend60">+60秒 延長</button>
+      <button class="btn btn-primary" id="overtimeNext">⏭ 次の人へ</button>
+    </div>
+  </div>
+</div>
+
+<!-- 確認モーダル -->
+<div class="modal-backdrop" id="confirmModal">
+  <div class="modal">
+    <div class="modal-title" id="confirmTitle">確認</div>
+    <div class="modal-body" id="confirmBody">本当に実行しますか？</div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" data-close>キャンセル</button>
+      <button class="btn btn-danger" id="confirmOk">実行する</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ Focus Mode ============ -->
+<div class="focus-mode" id="focusMode">
+  <div class="focus-icon">🔇</div>
+  <div class="focus-title">今は集中タイム</div>
+  <div class="focus-subtitle">質問は休憩時間にお願いします 🙏</div>
+  <div class="focus-timer" id="focusTimer">00:00</div>
+  <button class="btn btn-exit-focus btn-lg" id="exitFocusBtn">集中モードを終了</button>
+</div>
+
+<!-- ============ Toast ============ -->
+<div class="toast" id="toast"></div>
+
+<!-- ============ Confetti container ============ -->
+<div class="confetti-container" id="confettiContainer"></div>
+
+<script>
+/* =====================================================
+ * LTタイマー v7 / Vanilla JS
+ * Author: YukikoIshiguro
+ * ===================================================== */
+
+// ============ Modes Definition ============
+const MODES = [
+  { id: 'break',       name: '休憩',                 duration: 600,  icon: '☕' },
+  { id: 'lecture',     name: '講義',                 duration: 1800, icon: '📖' },
+  { id: 'practice',    name: '実践',                 duration: 1800, icon: '💻' },
+  { id: 'lt',          name: 'LT',                   duration: null, icon: '🎤', special: 'lt' },
+  { id: 'oralLv1',     name: '口頭試問 Lv1',         duration: 600,  icon: '🗣' },
+  { id: 'oralLv2',     name: '口頭試問 Lv2',         duration: 600,  icon: '🗣' },
+  { id: 'doc',         name: '作業手順書作成',       duration: 600,  icon: '📝' },
+  { id: 'review',      name: '実践一次レビュー🔥',   duration: 900,  icon: '🔥' },
+  { id: 'morningOral', name: '朝の口頭試問タイム',   duration: 1080, icon: '🌅' },
+  { id: 'mentor',      name: 'メンターモード',       duration: 1200, icon: '🧭' },
+  { id: 'mentee',      name: 'メンティーモード',     duration: 1200, icon: '💡' },
+  { id: 'discuss',     name: 'ディスカッション',     duration: 900,  icon: '💬' },
+  { id: 'goal',        name: '今日の学習目標',       duration: 180,  icon: '🎯' },
+  { id: 'daily',       name: '日報記載タイム',       duration: 300,  icon: '✍' },
+  { id: 'morning',     name: '朝会',                 duration: 180,  icon: '🔔' },
+  { id: 'mannerFB',    name: '昨日FB＆社会人マナー', duration: 180,  icon: '🎓' },
+];
+
+// ============ Question Templates ============
+const TEMPLATES = [
+  {
+    label: '【新卒向け】質問の保留',
+    text: 'いい質問だね！\n今すぐ答えると他の人が置いていかれちゃうから、\n休憩のときにゆっくり話そう。メモしておくね 📝'
+  },
+  {
+    label: '【新卒向け】まず自分で調べる促し',
+    text: 'ナイスな疑問！\nまずは公式ドキュメントとClaudeで5分だけ自分で調べてみよう。\nそれでもわからなかったら、また聞いてね。'
+  },
+  {
+    label: '【新卒向け】わからない宣言を歓迎',
+    text: 'わからないって言えるの、すごく大事。\nどこまでわかって、どこからわからないか教えてくれる？\n一緒に整理しよう。'
+  },
+  {
+    label: '【法人向け】丁寧なお断り',
+    text: '貴重なご意見ありがとうございます。\nこの場では即答が難しいので、持ち帰って確認のうえご回答いたします。'
+  },
+  {
+    label: '【法人向け】時間切れの依頼',
+    text: '恐れ入ります。お時間の都合上、本日はこちらで一旦区切らせていただき、\n続きは別途お打ち合わせのお時間を設定させてください。'
+  },
+  {
+    label: '【共通】ナイストライ',
+    text: 'ナイストライ！\nそこまで自分で考えられたのが大事。\n一緒に答えに近づこう。'
+  },
+];
+
+// ============ State ============
+const state = {
+  currentMode: null,
+  timer: null,
+  remaining: 0,
+  total: 0,
+  running: false,
+  // LT specific
+  roster: [],
+  currentIdx: -1,
+  ltSecPerPerson: 180,
+  // Garapon
+  garaponHistory: [],
+  garaponSpinTimer: null,
+};
+
+// ============ DOM ============
+const $ = (id) => document.getElementById(id);
+const els = {
+  modeGrid: $('modeGrid'),
+  currentModeLabel: $('currentModeLabel'),
+  currentPresenter: $('currentPresenter'),
+  timerDisplay: $('timerDisplay'),
+  progressBar: $('progressBar'),
+  startBtn: $('startBtn'),
+  pauseBtn: $('pauseBtn'),
+  resetBtn: $('resetBtn'),
+  nextBtn: $('nextBtn'),
+  timerMeta: $('timerMeta'),
+  ltControls: $('ltControls'),
+  rosterSection: $('rosterSection'),
+  ltCountSlider: $('ltCountSlider'),
+  ltCountVal: $('ltCountVal'),
+  ltSecSlider: $('ltSecSlider'),
+  ltSecVal: $('ltSecVal'),
+  rosterInput: $('rosterInput'),
+  rosterList: $('rosterList'),
+  garaponName: $('garaponName'),
+  garaponHistory: $('garaponHistory'),
+  garaponExclude: $('garaponExclude'),
+  templateButtons: $('templateButtons'),
+  focusMode: $('focusMode'),
+  focusTimer: $('focusTimer'),
+  toast: $('toast'),
+  confettiContainer: $('confettiContainer'),
+};
+
+// ============ Utility ============
+function pad2(n) { return n.toString().padStart(2, '0'); }
+function formatTime(sec) {
+  sec = Math.max(0, Math.floor(sec));
+  const m = Math.floor(sec / 60);
+  const s = sec % 60;
+  return `${pad2(m)}:${pad2(s)}`;
+}
+
+function showToast(msg, ms = 1800) {
+  els.toast.textContent = msg;
+  els.toast.classList.add('show');
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => els.toast.classList.remove('show'), ms);
+}
+
+function openModal(id) { $(id).classList.add('active'); }
+function closeModal(id) { $(id).classList.remove('active'); }
+
+document.querySelectorAll('[data-close]').forEach(btn => {
+  btn.addEventListener('click', (e) => {
+    const m = e.target.closest('.modal-backdrop');
+    if (m) m.classList.remove('active');
+  });
+});
+document.querySelectorAll('.modal-backdrop').forEach(m => {
+  m.addEventListener('click', (e) => { if (e.target === m) m.classList.remove('active'); });
+});
+
+// ============ Audio Beep ============
+let audioCtx = null;
+function beep(freq = 880, dur = 0.18, type = 'sine', vol = 0.18) {
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.value = freq;
+    gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+    osc.connect(gain).connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + dur);
+  } catch (e) { /* silent */ }
+}
+
+function chime() {
+  beep(880, 0.15);
+  setTimeout(() => beep(1175, 0.15), 160);
+  setTimeout(() => beep(1568, 0.25), 320);
+}
+
+// ============ Confetti ============
+function celebrate() {
+  const colors = ['#E8651A', '#F5A623', '#FFC857', '#4ADE80'];
+  for (let i = 0; i < 40; i++) {
+    const c = document.createElement('div');
+    c.className = 'confetti';
+    c.style.left = Math.random() * 100 + '%';
+    c.style.background = colors[Math.floor(Math.random() * colors.length)];
+    c.style.animationDelay = (Math.random() * 0.5) + 's';
+    c.style.animationDuration = (2 + Math.random() * 1.5) + 's';
+    c.style.width = c.style.height = (6 + Math.random() * 8) + 'px';
+    c.style.borderRadius = Math.random() > 0.5 ? '50%' : '0';
+    els.confettiContainer.appendChild(c);
+    setTimeout(() => c.remove(), 4000);
+  }
+}
+
+// ============ Mode Grid Render ============
+function renderModeGrid() {
+  els.modeGrid.innerHTML = '';
+  MODES.forEach(mode => {
+    const btn = document.createElement('button');
+    btn.className = 'mode-btn';
+    btn.dataset.modeId = mode.id;
+    const timeLabel = mode.duration ? formatTime(mode.duration) : '人数×秒数';
+    btn.innerHTML = `
+      <div class="mode-name">${mode.icon} ${mode.name}</div>
+      <div class="mode-time">${timeLabel}</div>
+    `;
+    btn.addEventListener('click', () => selectMode(mode.id));
+    els.modeGrid.appendChild(btn);
+  });
+}
+
+// ============ Mode Selection ============
+function selectMode(modeId) {
+  const mode = MODES.find(m => m.id === modeId);
+  if (!mode) return;
+  // Stop current timer
+  stopTimer();
+  state.currentMode = mode;
+  state.currentIdx = -1;
+  // Highlight
+  document.querySelectorAll('.mode-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.modeId === modeId);
+  });
+  // Update label
+  els.currentModeLabel.textContent = `${mode.icon} ${mode.name}`;
+  els.currentPresenter.innerHTML = '&nbsp;';
+  // Show/hide LT controls
+  const isLT = mode.special === 'lt';
+  els.ltControls.style.display = isLT ? 'block' : 'none';
+  els.rosterSection.style.display = isLT ? 'block' : 'none';
+  els.nextBtn.style.display = 'none';
+  // Setup timer
+  if (isLT) {
+    state.remaining = parseInt(els.ltSecSlider.value, 10);
+    state.total = state.remaining;
+    updateLTMeta();
+  } else {
+    state.remaining = mode.duration;
+    state.total = mode.duration;
+    els.timerMeta.innerHTML = '';
+  }
+  renderTimer();
+  updateProgress();
+  showToast(`「${mode.name}」を選択しました`);
+}
+
+// ============ Timer Logic ============
+function renderTimer() {
+  els.timerDisplay.textContent = formatTime(state.remaining);
+  // Color state
+  els.timerDisplay.classList.remove('warning', 'danger');
+  if (state.total > 0) {
+    const ratio = state.remaining / state.total;
+    if (ratio <= 0.1) els.timerDisplay.classList.add('danger');
+    else if (ratio <= 0.25) els.timerDisplay.classList.add('warning');
+  }
+  // Focus mode timer
+  els.focusTimer.textContent = formatTime(state.remaining);
+}
+
+function updateProgress() {
+  const pct = state.total > 0 ? ((state.total - state.remaining) / state.total) * 100 : 0;
+  els.progressBar.style.width = pct + '%';
+}
+
+function startTimer() {
+  if (!state.currentMode) {
+    showToast('先にモードを選択してください');
+    return;
+  }
+  if (state.currentMode.special === 'lt') {
+    if (state.roster.length === 0) {
+      showToast('名簿に名前を追加してください');
+      return;
+    }
+    if (state.currentIdx < 0) {
+      state.currentIdx = 0;
+      state.remaining = state.ltSecPerPerson;
+      state.total = state.ltSecPerPerson;
+      updateCurrentPresenter();
+    }
+  }
+  state.running = true;
+  els.startBtn.style.display = 'none';
+  els.pauseBtn.style.display = 'inline-flex';
+  if (state.currentMode.special === 'lt') els.nextBtn.style.display = 'inline-flex';
+  // Tick
+  state.timer = setInterval(() => {
+    state.remaining--;
+    renderTimer();
+    updateProgress();
+    if (state.currentMode.special === 'lt') updateLTMeta();
+    // Warning beeps
+    if (state.remaining === 30 || state.remaining === 10) beep(660, 0.1);
+    if (state.remaining > 0 && state.remaining <= 5) beep(880, 0.08);
+    if (state.remaining <= 0) {
+      clearInterval(state.timer);
+      state.timer = null;
+      state.running = false;
+      onTimerEnd();
+    }
+  }, 1000);
+  showToast('スタートしました ▶');
+}
+
+function pauseTimer() {
+  if (state.timer) clearInterval(state.timer);
+  state.timer = null;
+  state.running = false;
+  els.startBtn.style.display = 'inline-flex';
+  els.startBtn.textContent = '▶ 再開';
+  els.pauseBtn.style.display = 'none';
+  showToast('一時停止しました ⏸');
+}
+
+function stopTimer() {
+  if (state.timer) clearInterval(state.timer);
+  state.timer = null;
+  state.running = false;
+  els.startBtn.textContent = '▶ スタート';
+  els.startBtn.style.display = 'inline-flex';
+  els.pauseBtn.style.display = 'none';
+}
+
+function resetTimer() {
+  stopTimer();
+  if (state.currentMode) {
+    if (state.currentMode.special === 'lt') {
+      state.remaining = state.ltSecPerPerson;
+      state.total = state.ltSecPerPerson;
+    } else {
+      state.remaining = state.currentMode.duration;
+      state.total = state.currentMode.duration;
+    }
+    renderTimer();
+    updateProgress();
+  }
+  showToast('リセットしました');
+}
+
+function onTimerEnd() {
+  chime();
+  els.startBtn.style.display = 'inline-flex';
+  els.startBtn.textContent = '▶ 再開';
+  els.pauseBtn.style.display = 'none';
+  if (state.currentMode.special === 'lt') {
+    // Show overtime modal
+    $('overtimePresenter').textContent = state.roster[state.currentIdx] || '';
+    openModal('overtimeModal');
+  } else {
+    showToast('⏰ 時間です！おつかれさまでした');
+    celebrate();
+  }
+}
+
+// ============ LT Mode ============
+function updateLTMeta() {
+  if (!state.currentMode || state.currentMode.special !== 'lt') {
+    els.timerMeta.innerHTML = '';
+    return;
+  }
+  const remaining = state.roster.length - state.currentIdx - 1;
+  const totalSec = remaining * state.ltSecPerPerson + state.remaining;
+  els.timerMeta.innerHTML = `
+    残り <span>${remaining}</span>名 ／ 全体 <span>${formatTime(totalSec)}</span>
+  `;
+}
+
+function updateCurrentPresenter() {
+  if (state.currentIdx >= 0 && state.currentIdx < state.roster.length) {
+    els.currentPresenter.textContent = `🎤 発表者：${state.roster[state.currentIdx]}（${state.currentIdx + 1}/${state.roster.length}）`;
+  } else {
+    els.currentPresenter.innerHTML = '&nbsp;';
+  }
+  renderRoster();
+}
+
+function nextPresenter(skipOvertimeModal) {
+  if (!skipOvertimeModal) closeModal('overtimeModal');
+  state.currentIdx++;
+  if (state.currentIdx >= state.roster.length) {
+    // All done
+    state.currentPresenter = -1;
+    els.currentPresenter.textContent = '🎉 全員終了！おつかれさまでした！';
+    celebrate();
+    chime();
+    els.nextBtn.style.display = 'none';
+    stopTimer();
+    renderRoster();
+    return;
+  }
+  state.remaining = state.ltSecPerPerson;
+  state.total = state.ltSecPerPerson;
+  renderTimer();
+  updateProgress();
+  updateCurrentPresenter();
+  updateLTMeta();
+  // Auto-start next
+  startTimer();
+}
+
+function extendTime(sec) {
+  state.remaining += sec;
+  state.total += sec;
+  closeModal('overtimeModal');
+  renderTimer();
+  updateProgress();
+  startTimer();
+}
+
+// ============ Roster Render ============
+function renderRoster() {
+  els.rosterList.innerHTML = '';
+  state.roster.forEach((name, i) => {
+    const item = document.createElement('div');
+    item.className = 'roster-item';
+    if (i === state.currentIdx) item.classList.add('current');
+    if (i < state.currentIdx) item.classList.add('done');
+    item.innerHTML = `
+      <div class="roster-index">${pad2(i + 1)}</div>
+      <div class="roster-name"><span>${escapeHtml(name)}</span></div>
+      <div class="roster-actions">
+        <button class="icon-btn" data-act="up" data-i="${i}" title="上へ">▲</button>
+        <button class="icon-btn" data-act="down" data-i="${i}" title="下へ">▼</button>
+        <button class="icon-btn" data-act="edit" data-i="${i}" title="編集">✎</button>
+        <button class="icon-btn danger" data-act="del" data-i="${i}" title="削除">×</button>
+      </div>
+    `;
+    els.rosterList.appendChild(item);
+  });
+}
+
+function escapeHtml(s) {
+  return s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+}
+
+els.rosterList.addEventListener('click', (e) => {
+  const btn = e.target.closest('[data-act]');
+  if (!btn) return;
+  const act = btn.dataset.act;
+  const i = parseInt(btn.dataset.i, 10);
+  if (act === 'del') {
+    state.roster.splice(i, 1);
+    if (state.currentIdx >= state.roster.length) state.currentIdx = state.roster.length - 1;
+    renderRoster();
+    updateLTMeta();
+  } else if (act === 'up' && i > 0) {
+    [state.roster[i - 1], state.roster[i]] = [state.roster[i], state.roster[i - 1]];
+    renderRoster();
+  } else if (act === 'down' && i < state.roster.length - 1) {
+    [state.roster[i + 1], state.roster[i]] = [state.roster[i], state.roster[i + 1]];
+    renderRoster();
+  } else if (act === 'edit') {
+    const newName = prompt('名前を変更', state.roster[i]);
+    if (newName && newName.trim()) {
+      state.roster[i] = newName.trim();
+      renderRoster();
+    }
+  }
+});
+
+function addRoster() {
+  const v = els.rosterInput.value.trim();
+  if (!v) return;
+  // Support comma/space-separated bulk add
+  v.split(/[、,\n]/).map(s => s.trim()).filter(Boolean).forEach(name => {
+    if (state.roster.length < 30) state.roster.push(name);
+  });
+  els.rosterInput.value = '';
+  renderRoster();
+  els.ltCountSlider.value = state.roster.length;
+  els.ltCountVal.textContent = state.roster.length + '名';
+  updateLTMeta();
+}
+
+$('rosterAddBtn').addEventListener('click', addRoster);
+els.rosterInput.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') { e.preventDefault(); addRoster(); }
+});
+
+// Shuffle (Fisher-Yates)
+$('shuffleBtn').addEventListener('click', () => {
+  for (let i = state.roster.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [state.roster[i], state.roster[j]] = [state.roster[j], state.roster[i]];
+  }
+  state.currentIdx = -1;
+  renderRoster();
+  showToast('🔀 発表順をシャッフルしました');
+});
+
+$('resetOrderBtn').addEventListener('click', () => {
+  stopTimer();
+  state.currentIdx = -1;
+  state.remaining = state.ltSecPerPerson;
+  state.total = state.ltSecPerPerson;
+  renderTimer();
+  updateProgress();
+  renderRoster();
+  els.currentPresenter.innerHTML = '&nbsp;';
+  updateLTMeta();
+  showToast('進行状況をリセットしました');
+});
+
+$('clearRosterBtn').addEventListener('click', () => {
+  $('confirmTitle').textContent = '名簿を全削除しますか？';
+  $('confirmBody').textContent = 'この操作は取り消せません。';
+  openModal('confirmModal');
+  $('confirmOk').onclick = () => {
+    state.roster = [];
+    state.currentIdx = -1;
+    renderRoster();
+    updateLTMeta();
+    closeModal('confirmModal');
+    showToast('名簿を全削除しました');
+  };
+});
+
+// ============ LT Sliders ============
+els.ltCountSlider.addEventListener('input', (e) => {
+  const n = parseInt(e.target.value, 10);
+  els.ltCountVal.textContent = n + '名';
+  // Adjust roster to size n with default names
+  while (state.roster.length < n) {
+    state.roster.push(`発表者${pad2(state.roster.length + 1)}`);
+  }
+  while (state.roster.length > n) {
+    state.roster.pop();
+  }
+  renderRoster();
+  updateLTMeta();
+});
+
+els.ltSecSlider.addEventListener('input', (e) => {
+  const v = parseInt(e.target.value, 10);
+  els.ltSecVal.textContent = v + '秒';
+  state.ltSecPerPerson = v;
+  if (!state.running && state.currentMode && state.currentMode.special === 'lt') {
+    state.remaining = v;
+    state.total = v;
+    renderTimer();
+    updateProgress();
+  }
+  updateLTMeta();
+});
+
+// ============ Garapon ============
+$('garaponSpinBtn').addEventListener('click', () => {
+  if (state.roster.length === 0) {
+    showToast('先に名簿に名前を追加してください');
+    return;
+  }
+  const exclude = els.garaponExclude.checked;
+  const pool = exclude
+    ? state.roster.filter(n => !state.garaponHistory.includes(n))
+    : state.roster.slice();
+  if (pool.length === 0) {
+    showToast('全員指名済みです（既出除外を外すか履歴クリア）');
+    return;
+  }
+  // Fisher-Yates shuffle a working copy
+  const shuffled = pool.slice();
+  for (let i = shuffled.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+  }
+  const winner = shuffled[0];
+  // Spin animation: cycle through names, decelerating
+  els.garaponName.classList.add('spinning');
+  $('garaponSpinBtn').disabled = true;
+  let iter = 0;
+  let interval = 50;
+  const totalIters = 25;
+  function spin() {
+    els.garaponName.textContent = state.roster[Math.floor(Math.random() * state.roster.length)];
+    beep(440 + iter * 20, 0.04, 'square', 0.06);
+    iter++;
+    if (iter < totalIters) {
+      interval = 50 + Math.pow(iter / totalIters, 2) * 180;
+      state.garaponSpinTimer = setTimeout(spin, interval);
+    } else {
+      els.garaponName.classList.remove('spinning');
+      els.garaponName.textContent = winner;
+      chime();
+      state.garaponHistory.push(winner);
+      renderGaraponHistory();
+      $('garaponSpinBtn').disabled = false;
+    }
+  }
+  spin();
+});
+
+function renderGaraponHistory() {
+  els.garaponHistory.innerHTML = state.garaponHistory.length === 0
+    ? ''
+    : '<span style="opacity:.6">既出：</span>' + state.garaponHistory.map(n =>
+        `<span class="garapon-history-item">${escapeHtml(n)}</span>`).join('');
+}
+
+$('garaponClearBtn').addEventListener('click', () => {
+  state.garaponHistory = [];
+  renderGaraponHistory();
+  showToast('履歴をクリアしました');
+});
+
+// ============ Templates ============
+function renderTemplates() {
+  els.templateButtons.innerHTML = '';
+  TEMPLATES.forEach((tpl, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'template-btn';
+    btn.innerHTML = `
+      <div class="template-label">${escapeHtml(tpl.label)} <span style="opacity:.6">📋</span></div>
+      <div class="template-preview">${escapeHtml(tpl.text.replace(/\n/g, ' / '))}</div>
+    `;
+    btn.addEventListener('click', () => {
+      navigator.clipboard.writeText(tpl.text).then(() => {
+        showToast('📋 コピーしました');
+      }).catch(() => {
+        // Fallback
+        const ta = document.createElement('textarea');
+        ta.value = tpl.text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast('📋 コピーしました');
+      });
+    });
+    els.templateButtons.appendChild(btn);
+  });
+}
+
+// ============ Focus Mode ============
+$('focusModeBtn').addEventListener('click', () => {
+  els.focusMode.classList.add('active');
+});
+$('exitFocusBtn').addEventListener('click', () => {
+  els.focusMode.classList.remove('active');
+});
+
+// ============ Help ============
+$('helpBtn').addEventListener('click', () => openModal('helpModal'));
+
+// ============ Overtime Modal Actions ============
+$('overtimeExtend').addEventListener('click', () => extendTime(30));
+$('overtimeExtend60').addEventListener('click', () => extendTime(60));
+$('overtimeNext').addEventListener('click', () => nextPresenter(false));
+
+// ============ Main Controls ============
+els.startBtn.addEventListener('click', startTimer);
+els.pauseBtn.addEventListener('click', pauseTimer);
+els.resetBtn.addEventListener('click', resetTimer);
+els.nextBtn.addEventListener('click', () => {
+  if (state.timer) clearInterval(state.timer);
+  state.timer = null;
+  state.running = false;
+  nextPresenter(true);
+});
+
+// ============ Keyboard Shortcuts ============
+document.addEventListener('keydown', (e) => {
+  // Avoid when typing in inputs
+  if (['INPUT', 'TEXTAREA'].includes(e.target.tagName)) return;
+  if (e.code === 'Space') {
+    e.preventDefault();
+    state.running ? pauseTimer() : startTimer();
+  } else if (e.key === 'r' || e.key === 'R') {
+    resetTimer();
+  } else if (e.key === 'n' || e.key === 'N') {
+    if (state.currentMode && state.currentMode.special === 'lt' && state.currentIdx >= 0) {
+      if (state.timer) clearInterval(state.timer);
+      state.timer = null;
+      state.running = false;
+      nextPresenter(true);
+    }
+  } else if (e.key === 'Escape') {
+    els.focusMode.classList.remove('active');
+    document.querySelectorAll('.modal-backdrop.active').forEach(m => m.classList.remove('active'));
+  }
+});
+
+// ============ Init ============
+renderModeGrid();
+renderTemplates();
+renderRoster();
+renderTimer();
+
+// Welcome
+setTimeout(() => showToast('LTタイマー v7 へようこそ 🐰', 2400), 400);
+</script>
+</body>
+</html>

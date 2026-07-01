@@ -1,0 +1,1809 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎭 PSC LPIC2 成果発表会 - 学芸会LT 5分</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --curtain-red: #B8302E;
+    --curtain-shadow: #6B1916;
+    --curtain-highlight: #D94B49;
+    --stage-floor: #6B3410;
+    --stage-floor-light: #8B4513;
+    --backdrop-night: #1B1B3A;
+    --backdrop-warm: #FFF6E0;
+    --gold: #F5C842;
+    --gold-dark: #C99A1F;
+    --sakura: #FFB7C5;
+    --sakura-deep: #FF8FA3;
+    --paper-cream: #FFF8E7;
+    --navy: #1E2761;
+    --primary-orange: #F4A261;
+    --accent-coral: #E76F51;
+    --mint: #84B59F;
+    --ink: #2C2C2A;
+    --shadow-soft: 0 4px 20px rgba(0,0,0,0.15);
+    --shadow-deep: 0 10px 40px rgba(0,0,0,0.3);
+  }
+
+  html, body {
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    margin: 0;
+    padding: 0;
+    font-family: "Yu Gothic UI", "游ゴシック", "Hiragino Sans", sans-serif;
+    color: var(--ink);
+    background: #0F0F26;
+  }
+
+  body {
+    background: linear-gradient(180deg, #2C1810 0%, #1B1B3A 60%, #0F0F26 100%);
+    position: relative;
+  }
+
+  /* ===== Scale-to-fit container =====
+     Everything renders inside this fixed 1280x800 "design canvas".
+     JS scales it to fit any viewport so nothing gets cut off. */
+  #scale-container {
+    width: 1280px;
+    height: 800px;
+    position: absolute;
+    top: 0;
+    left: 0;
+    transform-origin: top left;
+    overflow: hidden;
+  }
+
+  /* ===== Bunting / Paper garland decoration ===== */
+  .bunting {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 80px;
+    pointer-events: none;
+    z-index: 20;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 0;
+  }
+  .bunting-flag {
+    width: 36px;
+    height: 50px;
+    margin: 0 -2px;
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+    transform-origin: top center;
+    animation: flagSway 3s ease-in-out infinite;
+  }
+  .bunting-flag:nth-child(odd) { animation-delay: -1.5s; }
+  .bunting-flag:nth-child(1) { background: var(--sakura); }
+  .bunting-flag:nth-child(2) { background: var(--gold); }
+  .bunting-flag:nth-child(3) { background: var(--mint); }
+  .bunting-flag:nth-child(4) { background: var(--primary-orange); }
+  .bunting-flag:nth-child(5) { background: var(--sakura-deep); }
+  .bunting-flag:nth-child(6) { background: var(--accent-coral); }
+  .bunting-flag:nth-child(7) { background: var(--gold); }
+  .bunting-flag:nth-child(8) { background: var(--mint); }
+  .bunting-flag:nth-child(9) { background: var(--sakura); }
+  .bunting-flag:nth-child(10) { background: var(--primary-orange); }
+  .bunting-flag:nth-child(11) { background: var(--accent-coral); }
+  .bunting-flag:nth-child(12) { background: var(--sakura-deep); }
+  .bunting-flag:nth-child(13) { background: var(--gold); }
+  .bunting-flag:nth-child(14) { background: var(--mint); }
+  .bunting-flag:nth-child(15) { background: var(--sakura); }
+  .bunting-flag:nth-child(16) { background: var(--primary-orange); }
+  .bunting-flag:nth-child(17) { background: var(--gold); }
+  .bunting-flag:nth-child(18) { background: var(--sakura-deep); }
+  .bunting-flag:nth-child(19) { background: var(--mint); }
+  .bunting-flag:nth-child(20) { background: var(--accent-coral); }
+  @keyframes flagSway {
+    0%, 100% { transform: rotate(-3deg); }
+    50% { transform: rotate(3deg); }
+  }
+
+  /* ===== Screen 1: Stage with curtains ===== */
+  #screen-stage {
+    position: absolute;
+    inset: 0;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .stage-frame {
+    position: absolute;
+    inset: 60px 40px 40px 40px;
+    background: var(--backdrop-night);
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: var(--shadow-deep), inset 0 0 80px rgba(0,0,0,0.5);
+  }
+
+  /* Stage floor */
+  .stage-floor {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 18%;
+    background: linear-gradient(180deg, var(--stage-floor-light) 0%, var(--stage-floor) 100%);
+    border-top: 4px solid var(--ink);
+    z-index: 3;
+  }
+  .stage-floor::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: repeating-linear-gradient(90deg, transparent 0, transparent 60px, rgba(0,0,0,0.15) 60px, rgba(0,0,0,0.15) 62px);
+  }
+
+  /* Spotlight */
+  .spotlight {
+    position: absolute;
+    top: -10%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 70%;
+    height: 130%;
+    background: radial-gradient(ellipse at center top, rgba(255, 240, 200, 0.25) 0%, transparent 60%);
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  /* Curtains */
+  .curtain {
+    position: absolute;
+    top: 0;
+    height: 100%;
+    width: 52%;
+    background:
+      repeating-linear-gradient(90deg,
+        var(--curtain-shadow) 0,
+        var(--curtain-red) 18px,
+        var(--curtain-highlight) 36px,
+        var(--curtain-red) 54px,
+        var(--curtain-shadow) 72px);
+    z-index: 5;
+    transition: transform 1.6s cubic-bezier(0.7, 0, 0.3, 1);
+    box-shadow: inset 0 0 60px rgba(0,0,0,0.4);
+  }
+  .curtain.left {
+    left: 0;
+    transform-origin: left center;
+    clip-path: polygon(0 0, 100% 0, 96% 100%, 0 100%);
+  }
+  .curtain.right {
+    right: 0;
+    transform-origin: right center;
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 4% 100%);
+  }
+  .curtain-rod {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 16px;
+    background: linear-gradient(180deg, var(--gold) 0%, var(--gold-dark) 100%);
+    z-index: 6;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.4);
+  }
+
+  /* Curtain open state */
+  .stage-frame.curtain-open .curtain.left {
+    transform: translateX(-105%);
+  }
+  .stage-frame.curtain-open .curtain.right {
+    transform: translateX(105%);
+  }
+
+  /* Start button area (in front of curtains) */
+  .start-overlay {
+    position: relative;
+    z-index: 10;
+    text-align: center;
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+  .start-overlay.hidden {
+    opacity: 0;
+    transform: scale(0.8);
+    pointer-events: none;
+  }
+  .title-banner {
+    background: var(--paper-cream);
+    color: var(--curtain-red);
+    padding: 24px 60px;
+    border-radius: 12px;
+    margin-bottom: 32px;
+    border: 4px solid var(--gold);
+    box-shadow: var(--shadow-deep), inset 0 0 0 2px var(--paper-cream), inset 0 0 0 4px var(--gold-dark);
+    transform: rotate(-1deg);
+    position: relative;
+  }
+  .title-banner::before {
+    content: '★';
+    position: absolute;
+    top: -20px;
+    left: -20px;
+    color: var(--gold);
+    font-size: 40px;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+    animation: starTwinkle 2s ease-in-out infinite;
+  }
+  .title-banner::after {
+    content: '★';
+    position: absolute;
+    bottom: -20px;
+    right: -20px;
+    color: var(--gold);
+    font-size: 40px;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+    animation: starTwinkle 2s ease-in-out infinite 1s;
+  }
+  @keyframes starTwinkle {
+    0%, 100% { transform: scale(1) rotate(0deg); opacity: 1; }
+    50% { transform: scale(1.2) rotate(20deg); opacity: 0.7; }
+  }
+  .title-banner h1 {
+    font-size: 42px;
+    font-weight: 900;
+    letter-spacing: 4px;
+    margin-bottom: 6px;
+    text-shadow: 2px 2px 0 var(--gold);
+  }
+  .title-banner .subtitle {
+    font-size: 16px;
+    color: var(--navy);
+    letter-spacing: 2px;
+  }
+  .title-banner .org {
+    font-size: 13px;
+    color: var(--ink);
+    margin-top: 6px;
+    opacity: 0.7;
+  }
+
+  .start-btn {
+    background: var(--gold);
+    color: var(--curtain-red);
+    border: 4px solid var(--curtain-red);
+    padding: 18px 50px;
+    font-size: 22px;
+    font-weight: 900;
+    border-radius: 50px;
+    cursor: pointer;
+    box-shadow: 0 6px 0 var(--curtain-shadow), 0 10px 20px rgba(0,0,0,0.4);
+    transition: all 0.15s ease;
+    letter-spacing: 4px;
+    font-family: inherit;
+    animation: pulseGlow 2s ease-in-out infinite;
+  }
+  .start-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 0 var(--curtain-shadow), 0 14px 28px rgba(0,0,0,0.5);
+  }
+  .start-btn:active {
+    transform: translateY(4px);
+    box-shadow: 0 2px 0 var(--curtain-shadow), 0 4px 8px rgba(0,0,0,0.4);
+  }
+  @keyframes pulseGlow {
+    0%, 100% { box-shadow: 0 6px 0 var(--curtain-shadow), 0 10px 20px rgba(0,0,0,0.4), 0 0 0 0 rgba(245, 200, 66, 0.6); }
+    50% { box-shadow: 0 6px 0 var(--curtain-shadow), 0 10px 20px rgba(0,0,0,0.4), 0 0 0 16px rgba(245, 200, 66, 0); }
+  }
+
+  /* ===== Kusudama (くす玉) ===== */
+  .kusudama-scene {
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    padding-top: 0;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.8s ease;
+  }
+  .kusudama-scene.visible {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  /* Rope from ceiling */
+  .kusudama-rope {
+    width: 4px;
+    height: 100px;
+    background: linear-gradient(180deg, var(--gold-dark) 0%, var(--gold) 100%);
+    margin-top: 16px;
+    box-shadow: 1px 0 2px rgba(0,0,0,0.5);
+  }
+
+  /* Kusudama ball */
+  .kusudama {
+    position: relative;
+    width: 200px;
+    height: 200px;
+    cursor: pointer;
+    transition: transform 0.3s ease;
+  }
+  .kusudama:hover { transform: scale(1.05); }
+
+  .kusudama-half {
+    position: absolute;
+    width: 200px;
+    height: 100px;
+    overflow: hidden;
+    transition: transform 1.2s cubic-bezier(0.6, -0.3, 0.4, 1.3);
+    transform-origin: center bottom;
+  }
+  .kusudama-half.top {
+    top: 0;
+    transform-origin: center bottom;
+  }
+  .kusudama-half.bottom {
+    bottom: 0;
+    transform-origin: center top;
+  }
+
+  .kusudama-half::before {
+    content: '';
+    position: absolute;
+    width: 200px;
+    height: 200px;
+    border-radius: 50%;
+    background:
+      conic-gradient(from 0deg,
+        #E8455F 0deg, #E8455F 30deg,
+        #FFFFFF 30deg, #FFFFFF 60deg,
+        #E8455F 60deg, #E8455F 90deg,
+        #FFFFFF 90deg, #FFFFFF 120deg,
+        #E8455F 120deg, #E8455F 150deg,
+        #FFFFFF 150deg, #FFFFFF 180deg,
+        #E8455F 180deg, #E8455F 210deg,
+        #FFFFFF 210deg, #FFFFFF 240deg,
+        #E8455F 240deg, #E8455F 270deg,
+        #FFFFFF 270deg, #FFFFFF 300deg,
+        #E8455F 300deg, #E8455F 330deg,
+        #FFFFFF 330deg, #FFFFFF 360deg);
+    box-shadow: inset 0 0 30px rgba(0,0,0,0.3), 0 0 20px rgba(232, 69, 95, 0.4);
+    border: 3px solid var(--gold);
+  }
+  .kusudama-half.top::before { top: 0; }
+  .kusudama-half.bottom::before { bottom: 0; }
+
+  /* Open state */
+  .kusudama.open .kusudama-half.top {
+    transform: rotate(-130deg) translate(-30px, -10px);
+  }
+  .kusudama.open .kusudama-half.bottom {
+    transform: rotate(130deg) translate(30px, 10px);
+  }
+  .kusudama.open .kusudama-tassels { opacity: 0; }
+  .kusudama.shake { animation: kusudamaShake 0.4s ease-in-out 3; }
+  @keyframes kusudamaShake {
+    0%, 100% { transform: rotate(0deg); }
+    25% { transform: rotate(-4deg); }
+    75% { transform: rotate(4deg); }
+  }
+
+  /* Tassels at bottom */
+  .kusudama-tassels {
+    position: absolute;
+    bottom: -50px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 12px;
+    transition: opacity 0.4s ease;
+  }
+  .tassel {
+    width: 18px;
+    height: 60px;
+    background: linear-gradient(180deg, var(--gold) 0%, var(--gold-dark) 100%);
+    border-radius: 0 0 9px 9px;
+    position: relative;
+    animation: tasselSway 2s ease-in-out infinite;
+  }
+  .tassel:nth-child(2) { animation-delay: -1s; }
+  .tassel::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 20px;
+    background: repeating-linear-gradient(90deg, var(--gold-dark) 0, var(--gold-dark) 2px, var(--gold) 2px, var(--gold) 4px);
+  }
+  @keyframes tasselSway {
+    0%, 100% { transform: rotate(-3deg); }
+    50% { transform: rotate(3deg); }
+  }
+
+  /* Hint text */
+  .kusudama-hint {
+    position: absolute;
+    top: 410px;
+    left: 50%;
+    transform: translateX(-50%);
+    color: var(--paper-cream);
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: 4px;
+    white-space: nowrap;
+    animation: hintBounce 1.5s ease-in-out infinite;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.6);
+  }
+  @keyframes hintBounce {
+    0%, 100% { transform: translateX(-50%) translateY(0); opacity: 1; }
+    50% { transform: translateX(-50%) translateY(-8px); opacity: 0.6; }
+  }
+  .kusudama.open ~ .kusudama-hint,
+  .kusudama-scene .kusudama.open + .kusudama-hint { display: none; }
+  .kusudama-hint.hidden { display: none; }
+
+  /* Celebration banner that drops down */
+  .celebration-banner {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(0);
+    background: var(--paper-cream);
+    color: var(--curtain-red);
+    padding: 24px 56px;
+    border-radius: 16px;
+    border: 5px solid var(--gold);
+    font-size: 36px;
+    font-weight: 900;
+    letter-spacing: 6px;
+    box-shadow: var(--shadow-deep);
+    z-index: 15;
+    text-align: center;
+    opacity: 0;
+    transition: all 0.8s cubic-bezier(0.5, 1.5, 0.5, 1);
+    white-space: nowrap;
+  }
+  .celebration-banner.show {
+    transform: translate(-50%, -50%) scale(1) rotate(-3deg);
+    opacity: 1;
+  }
+  .celebration-banner .sub-text {
+    display: block;
+    font-size: 16px;
+    margin-top: 8px;
+    color: var(--navy);
+    letter-spacing: 3px;
+  }
+
+  /* Continue button after kusudama */
+  .continue-btn {
+    position: absolute;
+    bottom: 18%;
+    left: 50%;
+    transform: translateX(-50%) translateY(30px);
+    background: var(--mint);
+    color: white;
+    border: 4px solid var(--paper-cream);
+    padding: 14px 40px;
+    font-size: 18px;
+    font-weight: 900;
+    border-radius: 50px;
+    cursor: pointer;
+    box-shadow: var(--shadow-deep);
+    opacity: 0;
+    transition: all 0.5s ease;
+    letter-spacing: 3px;
+    font-family: inherit;
+    z-index: 20;
+  }
+  .continue-btn.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+    animation: continueBounce 1.5s ease-in-out infinite;
+  }
+  @keyframes continueBounce {
+    0%, 100% { transform: translateX(-50%) translateY(0); }
+    50% { transform: translateX(-50%) translateY(-6px); }
+  }
+
+  /* ===== Confetti / 花吹雪 ===== */
+  .confetti-layer {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 50;
+    overflow: hidden;
+  }
+  .confetti {
+    position: absolute;
+    width: 10px;
+    height: 14px;
+    will-change: transform;
+  }
+  .confetti.sakura {
+    width: 16px;
+    height: 16px;
+    background: var(--sakura);
+    clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+  }
+
+  /* ===== Screen 2: LT Slides ===== */
+  #screen-lt {
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    display: none;
+    flex-direction: column;
+    background: linear-gradient(180deg, #2C1810 0%, #1B1B3A 100%);
+  }
+  #screen-lt.active { display: flex; }
+
+  /* Top bar with timer */
+  .top-bar {
+    position: relative;
+    z-index: 25;
+    background: var(--paper-cream);
+    border-bottom: 4px solid var(--gold);
+    padding: 16px 32px 16px 32px;
+    margin: 80px 40px 0 40px;
+    border-radius: 12px 12px 0 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 4px 0 var(--gold-dark);
+  }
+  .talk-title {
+    font-size: 22px;
+    font-weight: 900;
+    color: var(--curtain-red);
+    letter-spacing: 2px;
+  }
+  .talk-title .small { font-size: 13px; color: var(--navy); margin-left: 12px; letter-spacing: 1px; }
+
+  .timer-box {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .timer-label {
+    font-size: 13px;
+    color: var(--navy);
+    font-weight: 700;
+    letter-spacing: 2px;
+  }
+  .timer-display {
+    font-family: "Consolas", "Courier New", monospace;
+    font-size: 36px;
+    font-weight: 900;
+    color: var(--mint);
+    background: var(--ink);
+    padding: 4px 18px;
+    border-radius: 8px;
+    border: 3px solid var(--gold);
+    min-width: 130px;
+    text-align: center;
+    transition: color 0.3s, background 0.3s;
+  }
+  .timer-display.warn { color: var(--primary-orange); }
+  .timer-display.danger { color: #FF4444; animation: timerPulse 0.6s ease-in-out infinite; }
+  .timer-display.over { color: #FF4444; background: #4A0000; }
+  @keyframes timerPulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+  }
+  .timer-btn {
+    background: var(--mint);
+    color: white;
+    border: none;
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-weight: 900;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 13px;
+    letter-spacing: 1px;
+  }
+  .timer-btn:hover { opacity: 0.85; }
+  .timer-btn.reset { background: var(--accent-coral); }
+
+  /* Slide area */
+  .slide-area {
+    flex: 1;
+    margin: 0 40px;
+    background: var(--paper-cream);
+    border-radius: 0 0 12px 12px;
+    padding: 28px 40px 20px 40px;
+    position: relative;
+    box-shadow: var(--shadow-deep);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .slide {
+    display: none;
+    flex: 1;
+    flex-direction: column;
+    animation: slideIn 0.5s ease;
+  }
+  .slide.active { display: flex; }
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateX(30px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+
+  .slide-number {
+    position: absolute;
+    top: 20px;
+    right: 28px;
+    background: var(--curtain-red);
+    color: var(--paper-cream);
+    padding: 4px 16px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 900;
+    letter-spacing: 2px;
+  }
+
+  .slide-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 18px;
+    padding-bottom: 12px;
+    border-bottom: 3px dashed var(--gold);
+  }
+  .slide-icon {
+    font-size: 42px;
+  }
+  .slide-title {
+    font-size: 30px;
+    font-weight: 900;
+    color: var(--curtain-red);
+    letter-spacing: 3px;
+  }
+
+  .slide-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    overflow-y: auto;
+  }
+
+  /* Order slide (presenter lineup) */
+  .order-slide {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    overflow-y: auto;
+  }
+  .order-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 10px;
+  }
+  .order-card {
+    background: white;
+    border: 3px solid var(--gold);
+    border-radius: 12px;
+    padding: 6px 14px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    position: relative;
+    user-select: none;
+  }
+  .order-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(0,0,0,0.12);
+  }
+  .order-card .order-num {
+    background: var(--navy);
+    color: var(--gold);
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    font-weight: 900;
+    flex-shrink: 0;
+    transition: all 0.25s ease;
+  }
+  .order-card .order-name {
+    font-size: 20px;
+    font-weight: 900;
+    color: var(--ink);
+    letter-spacing: 2px;
+    flex: 1;
+  }
+  .order-card .order-status {
+    font-size: 12px;
+    font-weight: 900;
+    padding: 4px 12px;
+    border-radius: 20px;
+    background: #EEE;
+    color: #888;
+    letter-spacing: 1px;
+    white-space: nowrap;
+  }
+
+  /* State: 発表中 */
+  .order-card.current {
+    border-color: var(--curtain-red);
+    background: linear-gradient(135deg, #FFF5D6 0%, #FFFFFF 100%);
+    box-shadow: 0 0 0 4px rgba(184, 48, 46, 0.15), 0 6px 20px rgba(184, 48, 46, 0.25);
+    transform: scale(1.02);
+    animation: currentPulse 2s ease-in-out infinite;
+  }
+  @keyframes currentPulse {
+    0%, 100% { box-shadow: 0 0 0 4px rgba(184, 48, 46, 0.15), 0 6px 20px rgba(184, 48, 46, 0.25); }
+    50% { box-shadow: 0 0 0 8px rgba(184, 48, 46, 0.08), 0 6px 24px rgba(184, 48, 46, 0.35); }
+  }
+  .order-card.current .order-num {
+    background: var(--curtain-red);
+    color: var(--paper-cream);
+  }
+  .order-card.current .order-status {
+    background: var(--curtain-red);
+    color: var(--paper-cream);
+  }
+
+  /* State: 終了 */
+  .order-card.done {
+    border-color: var(--mint);
+    background: #F0F8F3;
+    opacity: 0.75;
+  }
+  .order-card.done .order-num {
+    background: var(--mint);
+    color: white;
+  }
+  .order-card.done .order-name {
+    text-decoration: line-through;
+    text-decoration-color: var(--mint);
+    text-decoration-thickness: 2px;
+  }
+  .order-card.done .order-status {
+    background: var(--mint);
+    color: white;
+  }
+
+  .order-hint {
+    text-align: center;
+    color: var(--navy);
+    font-size: 13px;
+    margin-top: 6px;
+    padding: 6px 12px;
+    background: #FFF5D6;
+    border-radius: 8px;
+    border: 1px dashed var(--gold-dark);
+  }
+
+  /* Title slide */
+  .title-slide {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 14px;
+  }
+  .title-slide h2 {
+    font-size: 26px;
+    color: var(--navy);
+    letter-spacing: 4px;
+  }
+  .title-slide h1 {
+    font-size: 56px;
+    color: var(--curtain-red);
+    letter-spacing: 8px;
+    text-shadow: 3px 3px 0 var(--gold);
+  }
+  .title-slide .badge {
+    background: var(--navy);
+    color: var(--gold);
+    padding: 8px 24px;
+    border-radius: 30px;
+    font-size: 18px;
+    letter-spacing: 4px;
+    font-weight: 900;
+  }
+  .title-slide .cheer {
+    margin-top: 20px;
+    padding: 14px 28px;
+    background: white;
+    border: 3px solid var(--primary-orange);
+    border-radius: 12px;
+    color: var(--ink);
+    font-size: 14px;
+    line-height: 1.7;
+    max-width: 580px;
+  }
+  .title-slide .cheer .from {
+    display: block;
+    margin-top: 8px;
+    font-weight: 900;
+    color: var(--primary-orange);
+    font-size: 13px;
+  }
+
+  /* Field box (template-style) */
+  .field-row {
+    display: grid;
+    grid-template-columns: 130px 1fr;
+    gap: 12px;
+    background: white;
+    border: 2px solid var(--gold);
+    border-radius: 10px;
+    padding: 10px 14px;
+    align-items: center;
+  }
+  .field-label {
+    background: var(--navy);
+    color: var(--gold);
+    text-align: center;
+    padding: 6px 0;
+    border-radius: 6px;
+    font-weight: 900;
+    font-size: 13px;
+    letter-spacing: 2px;
+  }
+  .field-content {
+    color: var(--ink);
+    font-size: 13px;
+    line-height: 1.6;
+    opacity: 0.75;
+  }
+
+  /* STAR boxes */
+  .star-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr 1fr;
+    gap: 12px;
+    flex: 1;
+  }
+  .star-box {
+    background: white;
+    border-radius: 10px;
+    padding: 14px;
+    border-left: 6px solid var(--primary-orange);
+    display: flex;
+    gap: 12px;
+  }
+  .star-letter {
+    font-size: 38px;
+    font-weight: 900;
+    color: var(--primary-orange);
+    line-height: 1;
+    font-family: Georgia, serif;
+  }
+  .star-text strong {
+    display: block;
+    font-size: 15px;
+    color: var(--navy);
+    margin-bottom: 4px;
+  }
+  .star-text span {
+    display: block;
+    font-size: 11px;
+    color: var(--ink);
+    opacity: 0.65;
+    line-height: 1.5;
+  }
+  .star-box.s { border-left-color: var(--mint); }
+  .star-box.s .star-letter { color: var(--mint); }
+  .star-box.t { border-left-color: var(--primary-orange); }
+  .star-box.t .star-letter { color: var(--primary-orange); }
+  .star-box.a { border-left-color: var(--curtain-red); }
+  .star-box.a .star-letter { color: var(--curtain-red); }
+  .star-box.r { border-left-color: var(--navy); }
+  .star-box.r .star-letter { color: var(--navy); }
+
+  /* Learned grid */
+  .learned-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .learned-item {
+    background: white;
+    border-radius: 10px;
+    padding: 12px 16px;
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    border: 2px solid var(--mint);
+  }
+  .learned-num {
+    background: var(--mint);
+    color: white;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+  .learned-text {
+    font-size: 13px;
+    color: var(--ink);
+    opacity: 0.75;
+    line-height: 1.5;
+  }
+  .insight-box {
+    margin-top: 8px;
+    background: linear-gradient(135deg, #FFF5D6 0%, #FFE8B0 100%);
+    border: 2px dashed var(--gold-dark);
+    border-radius: 10px;
+    padding: 12px 16px;
+    font-size: 13px;
+    color: var(--ink);
+    line-height: 1.5;
+  }
+  .insight-box strong {
+    display: block;
+    color: var(--curtain-red);
+    margin-bottom: 4px;
+    font-size: 14px;
+  }
+
+  /* Engineer slide */
+  .engineer-slide {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .quote-box {
+    background: white;
+    border: 4px solid var(--navy);
+    border-radius: 12px;
+    padding: 20px 28px;
+    position: relative;
+    flex: 0 0 auto;
+  }
+  .quote-box::before {
+    content: '"';
+    position: absolute;
+    top: -10px;
+    left: 14px;
+    font-size: 64px;
+    color: var(--primary-orange);
+    font-family: Georgia, serif;
+    line-height: 1;
+  }
+  .quote-text {
+    margin-left: 40px;
+    font-size: 16px;
+    line-height: 1.6;
+    color: var(--ink);
+    opacity: 0.85;
+  }
+  .reason-box {
+    flex: 1;
+    background: white;
+    border-radius: 10px;
+    padding: 14px 18px;
+    border-top: 6px solid var(--accent-coral);
+  }
+  .reason-box h4 {
+    color: var(--accent-coral);
+    margin-bottom: 8px;
+    font-size: 15px;
+    letter-spacing: 2px;
+  }
+  .reason-box p {
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--ink);
+    opacity: 0.75;
+  }
+
+  /* Timeline slide */
+  .timeline {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex: 1;
+  }
+  .timeline-item {
+    display: grid;
+    grid-template-columns: 110px 1fr;
+    align-items: center;
+    background: white;
+    border-radius: 8px;
+    padding: 8px 14px;
+    gap: 14px;
+    border-left: 5px solid var(--gold);
+    transition: all 0.3s ease;
+  }
+  .timeline-item.current {
+    background: linear-gradient(90deg, #FFF5D6 0%, white 100%);
+    border-left-color: var(--curtain-red);
+    transform: scale(1.02);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  }
+  .timeline-time {
+    background: var(--navy);
+    color: var(--gold);
+    text-align: center;
+    padding: 6px 0;
+    border-radius: 6px;
+    font-weight: 900;
+    font-size: 13px;
+    font-family: "Consolas", monospace;
+  }
+  .timeline-item.current .timeline-time {
+    background: var(--curtain-red);
+    color: white;
+  }
+  .timeline-content {
+    font-size: 13px;
+    color: var(--ink);
+    line-height: 1.4;
+  }
+
+  /* Bottom nav */
+  .bottom-nav {
+    padding: 16px 80px 24px 80px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    z-index: 25;
+  }
+  .nav-btn {
+    background: var(--paper-cream);
+    color: var(--curtain-red);
+    border: 3px solid var(--gold);
+    padding: 12px 32px;
+    font-size: 16px;
+    font-weight: 900;
+    border-radius: 30px;
+    cursor: pointer;
+    box-shadow: 0 4px 0 var(--gold-dark);
+    transition: all 0.15s ease;
+    font-family: inherit;
+    letter-spacing: 2px;
+  }
+  .nav-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 0 var(--gold-dark); }
+  .nav-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--gold-dark); }
+  .nav-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .nav-btn.celebrate {
+    background: var(--curtain-red);
+    color: var(--paper-cream);
+    border-color: var(--gold);
+    box-shadow: 0 4px 0 var(--curtain-shadow);
+  }
+  .nav-btn.celebrate:hover { box-shadow: 0 6px 0 var(--curtain-shadow); }
+
+  .slide-dots {
+    display: flex;
+    gap: 10px;
+  }
+  .slide-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: rgba(255, 248, 231, 0.3);
+    transition: all 0.3s ease;
+  }
+  .slide-dot.active {
+    background: var(--gold);
+    transform: scale(1.4);
+    box-shadow: 0 0 12px var(--gold);
+  }
+  .slide-dot.done {
+    background: var(--mint);
+  }
+
+  /* End slide */
+  .end-slide {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 20px;
+  }
+  .end-slide h1 {
+    font-size: 64px;
+    color: var(--curtain-red);
+    letter-spacing: 12px;
+    text-shadow: 3px 3px 0 var(--gold);
+  }
+  .end-slide .medal {
+    font-size: 100px;
+    animation: medalSpin 3s ease-in-out infinite;
+  }
+  @keyframes medalSpin {
+    0%, 100% { transform: rotate(-10deg) scale(1); }
+    50% { transform: rotate(10deg) scale(1.1); }
+  }
+  .end-slide .msg {
+    font-size: 18px;
+    color: var(--navy);
+    line-height: 1.8;
+    max-width: 600px;
+    background: white;
+    padding: 20px 32px;
+    border-radius: 12px;
+    border: 3px solid var(--primary-orange);
+  }
+
+  /* Sakura petals (ambient) */
+  .ambient-petals {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 30;
+    overflow: hidden;
+  }
+  .ambient-petal {
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    background: var(--sakura);
+    clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+    opacity: 0.7;
+    animation: petalFall linear infinite;
+  }
+  @keyframes petalFall {
+    0% { transform: translateY(-30px) rotate(0deg); }
+    100% { transform: translateY(820px) rotate(720deg); }
+  }
+
+  /* Footer credit */
+  .footer-credit {
+    position: fixed;
+    bottom: 6px;
+    right: 12px;
+    color: rgba(255,248,231,0.4);
+    font-size: 10px;
+    z-index: 1;
+    letter-spacing: 1px;
+  }
+</style>
+</head>
+<body>
+
+<div id="scale-container">
+
+<!-- Bunting/garland at top -->
+<div class="bunting" id="bunting"></div>
+
+<!-- Ambient sakura petals (always falling, light) -->
+<div class="ambient-petals" id="ambient-petals"></div>
+
+<!-- ====== SCREEN 1: Stage ====== -->
+<div id="screen-stage">
+  <div class="stage-frame" id="stage-frame">
+    <div class="spotlight"></div>
+    <div class="stage-floor"></div>
+
+    <!-- Kusudama scene (hidden initially, shown after curtain opens) -->
+    <div class="kusudama-scene" id="kusudama-scene">
+      <div class="kusudama-rope"></div>
+      <div class="kusudama" id="kusudama" onclick="openKusudama()">
+        <div class="kusudama-half top"></div>
+        <div class="kusudama-half bottom"></div>
+        <div class="kusudama-tassels">
+          <div class="tassel"></div>
+          <div class="tassel"></div>
+        </div>
+      </div>
+      <div class="kusudama-hint" id="kusudama-hint">▼ くす玉をタップ ▼</div>
+      <div class="celebration-banner" id="celebration-banner">
+        🎉 祝・成果発表会 🎉
+        <span class="sub-text">PSC LPIC レベル2 応用講座</span>
+      </div>
+      <button class="continue-btn" id="continue-btn" onclick="goToLT()">発表スタート →</button>
+    </div>
+
+    <!-- Curtains (over kusudama) -->
+    <div class="curtain-rod"></div>
+    <div class="curtain left"></div>
+    <div class="curtain right"></div>
+  </div>
+
+  <!-- Start button overlay (in front of curtains) -->
+  <div class="start-overlay" id="start-overlay">
+    <div class="title-banner">
+      <h1>🎭 成果発表会 🎭</h1>
+      <div class="subtitle">PSC LPIC レベル 2 応用講座 LT 5分</div>
+      <div class="org">ALJ Education Plus × PSC S&amp;M部</div>
+    </div>
+    <button class="start-btn" onclick="openCurtain()">▶ 発表会スタート</button>
+  </div>
+</div>
+
+<!-- ====== SCREEN 2: LT Slides ====== -->
+<div id="screen-lt">
+  <div class="top-bar">
+    <div class="talk-title">
+      🎤 LT 5分発表
+      <span class="small">石黒講師 応援中！</span>
+    </div>
+    <div class="timer-box">
+      <span class="timer-label">残り時間</span>
+      <div class="timer-display" id="timer-display">5:00</div>
+      <button class="timer-btn" id="timer-toggle" onclick="toggleTimer()">▶ 開始</button>
+      <button class="timer-btn reset" onclick="resetTimer()">↺ リセット</button>
+    </div>
+  </div>
+
+  <div class="slide-area">
+    <!-- Slide 0: Title -->
+    <div class="slide active" data-slide="0">
+      <div class="title-slide">
+        <h2>前向きにスキル追加しよう</h2>
+        <div class="badge">PSC × ALJ Web制作研修</div>
+        <h1>成果発表会</h1>
+        <div class="badge" style="background:var(--curtain-red);color:var(--gold);">LPIC レベル 2 応用講座</div>
+        <div class="cheer">
+          一緒に頑張ろうね！ ファイト〜　今日も前向きにスキルアップしていこうね！<br>
+          心から応援しています！
+          <span class="from">— 石黒友季子 講師より 🎓</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 1: 発表順番 -->
+    <div class="slide" data-slide="1">
+      <div class="slide-header">
+        <div class="slide-icon">🎤</div>
+        <div class="slide-title">本日の発表順</div>
+      </div>
+      <div class="slide-body">
+        <div class="order-slide">
+          <div class="order-grid" id="order-grid">
+            <div class="order-card" data-idx="0"><div class="order-num">①</div><div class="order-name">西山さん</div><div class="order-status">待機</div></div>
+            <div class="order-card" data-idx="1"><div class="order-num">②</div><div class="order-name">中嶋さん</div><div class="order-status">待機</div></div>
+            <div class="order-card" data-idx="2"><div class="order-num">③</div><div class="order-name">茂垣さん</div><div class="order-status">待機</div></div>
+            <div class="order-card" data-idx="3"><div class="order-num">④</div><div class="order-name">阿曽さん</div><div class="order-status">待機</div></div>
+            <div class="order-card" data-idx="4"><div class="order-num">⑤</div><div class="order-name">牛嶋さん</div><div class="order-status">待機</div></div>
+            <div class="order-card" data-idx="5"><div class="order-num">⑥</div><div class="order-name">茂木さん</div><div class="order-status">待機</div></div>
+            <div class="order-card" data-idx="6"><div class="order-num">⑦</div><div class="order-name">常丸さん</div><div class="order-status">待機</div></div>
+            <div class="order-card" data-idx="7"><div class="order-num">⑧</div><div class="order-name">山田さん</div><div class="order-status">待機</div></div>
+            <div class="order-card" data-idx="8"><div class="order-num">⑨</div><div class="order-name">千葉さん</div><div class="order-status">待機</div></div>
+          </div>
+          <div class="order-hint">💡 カードをクリック → 待機 → 🎤 発表中 → ✓ 終了 → 待機 に切替できます</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 2: 自己紹介 -->
+    <div class="slide" data-slide="2">
+      <div class="slide-number">Slide 1 / 5</div>
+      <div class="slide-header">
+        <div class="slide-icon">👤</div>
+        <div class="slide-title">自己紹介</div>
+      </div>
+      <div class="slide-body">
+        <div class="field-row">
+          <div class="field-label">名前</div>
+          <div class="field-content">【あなたの名前をフルネームで】</div>
+        </div>
+        <div class="field-row">
+          <div class="field-label">出身</div>
+          <div class="field-content">【都道府県 / 学校名・学部】</div>
+        </div>
+        <div class="field-row">
+          <div class="field-label">入社区分</div>
+          <div class="field-content">【新卒 / 第二新卒】</div>
+        </div>
+        <div class="field-row">
+          <div class="field-label">志望ロール</div>
+          <div class="field-content">【フロントエンド / バックエンド / フルスタック / リーダー / 基礎クラスのサポート など】</div>
+        </div>
+        <div class="insight-box">
+          <strong>🎮 趣味・マイブームもここで一言！</strong>
+          書きたくない事は記載しなくてOK。「-」でも大丈夫です。
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 3: STAR -->
+    <div class="slide" data-slide="3">
+      <div class="slide-number">Slide 2 / 5</div>
+      <div class="slide-header">
+        <div class="slide-icon">📖</div>
+        <div class="slide-title">学生時代 / 前職で頑張ったこと</div>
+      </div>
+      <div class="slide-body">
+        <div class="star-grid">
+          <div class="star-box s">
+            <div class="star-letter">S</div>
+            <div class="star-text">
+              <strong>Situation / 状況</strong>
+              <span>どんな場面だったか<br>例：大学のゼミで / アルバイトで / 前職○○チームで</span>
+            </div>
+          </div>
+          <div class="star-box t">
+            <div class="star-letter">T</div>
+            <div class="star-text">
+              <strong>Task / 課題・役割</strong>
+              <span>何が求められていたか<br>あなたの役割は何だったか</span>
+            </div>
+          </div>
+          <div class="star-box a">
+            <div class="star-letter">A</div>
+            <div class="star-text">
+              <strong>Action / 行動</strong>
+              <span>どのように取り組んだか<br>具体的な行動・工夫を書こう</span>
+            </div>
+          </div>
+          <div class="star-box r">
+            <div class="star-letter">R</div>
+            <div class="star-text">
+              <strong>Result / 結果</strong>
+              <span>どんな成果が出たか<br>数字があると説得力UP！</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 4: 学んだこと -->
+    <div class="slide" data-slide="4">
+      <div class="slide-number">Slide 3 / 5</div>
+      <div class="slide-header">
+        <div class="slide-icon">💻</div>
+        <div class="slide-title">このレッスンで学んだこと</div>
+      </div>
+      <div class="slide-body">
+        <div class="learned-grid">
+          <div class="learned-item">
+            <div class="learned-num">01</div>
+            <div class="learned-text">例：LPIC レベル2 の hogehoge → ここで学んだ内容や気づきを書こう</div>
+          </div>
+          <div class="learned-item">
+            <div class="learned-num">02</div>
+            <div class="learned-text">例：仲間をサポートする経験をして hogehoge → チームワークで気づいたこと</div>
+          </div>
+          <div class="learned-item">
+            <div class="learned-num">03</div>
+            <div class="learned-text">自由記入 → 一番印象に残ったことを書こう</div>
+          </div>
+          <div class="insight-box">
+            <strong>💬 一番の気づき・ハマったポイント</strong>
+            例：「Flexbox で思い通りに並ばなくて悩んだが、flex-direction: column で解決した」など率直に！
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 5: エンジニア像 -->
+    <div class="slide" data-slide="5">
+      <div class="slide-number">Slide 4 / 5</div>
+      <div class="slide-header">
+        <div class="slide-icon">🚀</div>
+        <div class="slide-title">どんなエンジニアになりたいか</div>
+      </div>
+      <div class="slide-body">
+        <div class="engineer-slide">
+          <div class="quote-box">
+            <div class="quote-text">
+              一言で言うと：例「ユーザー目線で考えられるエンジニア」<br>
+              「先輩の負荷を下げることができるエンジニア」<br>
+              「MTGで一番早く手を挙げられるエンジニア」<br>
+              「開発スピードの早いエンジニア」など
+            </div>
+          </div>
+          <div class="reason-box">
+            <h4>💡 理由・背景</h4>
+            <p>
+              例：前職でお客さんの声を直接聞いてきたから、将来は IT コンサルタントのポジションになりたい。<br>
+              まず○○を習得して、将来は○○に挑戦したい。<br>
+              <strong>3か月後の自分</strong>をイメージして、具体的に書いてみよう！
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 6: タイムライン -->
+    <div class="slide" data-slide="6">
+      <div class="slide-number">Slide 5 / 5</div>
+      <div class="slide-header">
+        <div class="slide-icon">📋</div>
+        <div class="slide-title">発表タイムライン &amp; まとめ</div>
+      </div>
+      <div class="slide-body">
+        <div class="timeline" id="timeline">
+          <div class="timeline-item" data-from="0" data-to="30">
+            <div class="timeline-time">0:00〜0:30</div>
+            <div class="timeline-content">挨拶・名前・出身を紹介</div>
+          </div>
+          <div class="timeline-item" data-from="30" data-to="90">
+            <div class="timeline-time">0:30〜1:30</div>
+            <div class="timeline-content">趣味・好きなお菓子（北海道のじゃがポックルがおいしいよ！）</div>
+          </div>
+          <div class="timeline-item" data-from="90" data-to="150">
+            <div class="timeline-time">1:30〜2:30</div>
+            <div class="timeline-content">学生時代 / 前職エピソード（STAR で簡潔に）</div>
+          </div>
+          <div class="timeline-item" data-from="150" data-to="210">
+            <div class="timeline-time">2:30〜3:30</div>
+            <div class="timeline-content">このレッスンで学んだこと（デモ画面を見せながら）</div>
+          </div>
+          <div class="timeline-item" data-from="210" data-to="270">
+            <div class="timeline-time">3:30〜4:30</div>
+            <div class="timeline-content">なりたいエンジニア像</div>
+          </div>
+          <div class="timeline-item" data-from="270" data-to="300">
+            <div class="timeline-time">4:30〜5:00</div>
+            <div class="timeline-content">まとめ・質問受付タイム</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 7: End -->
+    <div class="slide" data-slide="7">
+      <div class="end-slide">
+        <div class="medal">🏆</div>
+        <h1>おつかれさま！</h1>
+        <div class="msg">
+          ファイト！ 今日も前向きにスキルアップしていこうね！<br>
+          心から応援しています！<br><br>
+          <strong style="color:var(--primary-orange);">— 石黒友季子 講師より 🎓</strong>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="bottom-nav">
+    <button class="nav-btn" id="prev-btn" onclick="prevSlide()">◀ 前へ</button>
+    <div class="slide-dots" id="slide-dots"></div>
+    <button class="nav-btn celebrate" id="next-btn" onclick="nextSlide()">次へ ▶</button>
+  </div>
+</div>
+
+<!-- Confetti layer (above everything) -->
+<div class="confetti-layer" id="confetti-layer"></div>
+
+<div class="footer-credit">PSC LPIC2 成果発表会 - 学芸会LT 5分 ver.</div>
+
+</div><!-- /#scale-container -->
+
+<script>
+  // ===== Scale-to-fit: keeps the 1280×800 design fully visible in any viewport =====
+  function fitScale() {
+    const container = document.getElementById('scale-container');
+    if (!container) return;
+    const designW = 1280;
+    const designH = 800;
+    const sx = window.innerWidth / designW;
+    const sy = window.innerHeight / designH;
+    const s = Math.min(sx, sy);
+    container.style.transform = `scale(${s})`;
+    container.style.left = `${(window.innerWidth - designW * s) / 2}px`;
+    container.style.top = `${(window.innerHeight - designH * s) / 2}px`;
+  }
+  window.addEventListener('resize', fitScale);
+  window.addEventListener('load', fitScale);
+  fitScale();
+
+  // ===== Setup bunting =====
+  (function setupBunting() {
+    const bunting = document.getElementById('bunting');
+    for (let i = 0; i < 20; i++) {
+      const flag = document.createElement('div');
+      flag.className = 'bunting-flag';
+      bunting.appendChild(flag);
+    }
+  })();
+
+  // ===== Ambient sakura petals =====
+  (function setupAmbientPetals() {
+    const layer = document.getElementById('ambient-petals');
+    for (let i = 0; i < 15; i++) {
+      const petal = document.createElement('div');
+      petal.className = 'ambient-petal';
+      petal.style.left = (Math.random() * 100) + '%';
+      petal.style.animationDuration = (8 + Math.random() * 8) + 's';
+      petal.style.animationDelay = (Math.random() * 10) + 's';
+      const sizeFactor = 0.6 + Math.random() * 0.8;
+      petal.style.transform = `scale(${sizeFactor})`;
+      petal.style.opacity = 0.3 + Math.random() * 0.5;
+      layer.appendChild(petal);
+    }
+  })();
+
+  // ===== Stage open / kusudama flow =====
+  let curtainOpened = false;
+  let kusudamaOpened = false;
+
+  function openCurtain() {
+    if (curtainOpened) return;
+    curtainOpened = true;
+    document.getElementById('start-overlay').classList.add('hidden');
+    document.getElementById('stage-frame').classList.add('curtain-open');
+    setTimeout(() => {
+      document.getElementById('kusudama-scene').classList.add('visible');
+    }, 1000);
+  }
+
+  function openKusudama() {
+    if (kusudamaOpened) return;
+    kusudamaOpened = true;
+    const kusudama = document.getElementById('kusudama');
+    const hint = document.getElementById('kusudama-hint');
+    hint.classList.add('hidden');
+
+    // Shake then open
+    kusudama.classList.add('shake');
+    setTimeout(() => {
+      kusudama.classList.remove('shake');
+      kusudama.classList.add('open');
+      burstConfetti(120);
+      setTimeout(() => {
+        document.getElementById('celebration-banner').classList.add('show');
+      }, 400);
+      setTimeout(() => {
+        document.getElementById('continue-btn').classList.add('show');
+      }, 1400);
+      // Extra confetti bursts
+      setTimeout(() => burstConfetti(60), 600);
+      setTimeout(() => burstConfetti(50), 1100);
+    }, 1200);
+  }
+
+  function goToLT() {
+    document.getElementById('screen-stage').style.display = 'none';
+    document.getElementById('screen-lt').classList.add('active');
+    setupDots();
+    burstConfetti(40);
+  }
+
+  // ===== Confetti / 花吹雪 =====
+  function burstConfetti(count) {
+    const layer = document.getElementById('confetti-layer');
+    const colors = ['#E8455F', '#F5C842', '#84B59F', '#F4A261', '#FFB7C5', '#E76F51', '#FFFFFF', '#1E2761'];
+    // Burst origin near center of design canvas (stage area)
+    const originX = 640;  // 1280/2
+    const originY = 336;  // 800 * 0.42
+
+    for (let i = 0; i < count; i++) {
+      const piece = document.createElement('div');
+      const isSakura = Math.random() < 0.25;
+      piece.className = isSakura ? 'confetti sakura' : 'confetti';
+      if (!isSakura) {
+        piece.style.background = colors[Math.floor(Math.random() * colors.length)];
+      }
+
+      const angle = (Math.random() * Math.PI) - Math.PI / 2 + (Math.random() - 0.5) * 0.5;
+      const velocity = 200 + Math.random() * 400;
+      const vx = Math.cos(angle) * velocity * (Math.random() - 0.5) * 2.5;
+      const vy = -Math.abs(Math.sin(angle) * velocity) - 100 - Math.random() * 200;
+      const rotSpeed = (Math.random() - 0.5) * 1080;
+      const duration = 2.5 + Math.random() * 2;
+
+      piece.style.left = originX + 'px';
+      piece.style.top = originY + 'px';
+      piece.style.setProperty('--vx', vx + 'px');
+      piece.style.setProperty('--vy', vy + 'px');
+      piece.style.setProperty('--rot', rotSpeed + 'deg');
+      piece.style.setProperty('--dur', duration + 's');
+      piece.animate(
+        [
+          { transform: 'translate(0, 0) rotate(0deg)', opacity: 1 },
+          { transform: `translate(${vx * 0.3}px, ${vy * 0.5}px) rotate(${rotSpeed * 0.3}deg)`, opacity: 1, offset: 0.3 },
+          { transform: `translate(${vx * 0.8}px, ${vy + 600}px) rotate(${rotSpeed}deg)`, opacity: 1, offset: 0.85 },
+          { transform: `translate(${vx}px, ${vy + 900}px) rotate(${rotSpeed * 1.1}deg)`, opacity: 0 }
+        ],
+        { duration: duration * 1000, easing: 'cubic-bezier(0.3, 0.5, 0.5, 1)', fill: 'forwards' }
+      );
+
+      layer.appendChild(piece);
+      setTimeout(() => piece.remove(), duration * 1000 + 100);
+    }
+  }
+
+  // ===== Slide navigation =====
+  let currentSlide = 0;
+  const totalSlides = 8; // 0=title, 1=order, 2-6=content, 7=end
+
+  function setupDots() {
+    const container = document.getElementById('slide-dots');
+    container.innerHTML = '';
+    for (let i = 0; i < totalSlides; i++) {
+      const dot = document.createElement('div');
+      dot.className = 'slide-dot';
+      if (i === currentSlide) dot.classList.add('active');
+      if (i < currentSlide) dot.classList.add('done');
+      container.appendChild(dot);
+    }
+  }
+
+  function showSlide(idx) {
+    document.querySelectorAll('.slide').forEach(s => s.classList.remove('active'));
+    const target = document.querySelector(`.slide[data-slide="${idx}"]`);
+    if (target) target.classList.add('active');
+    currentSlide = idx;
+    setupDots();
+
+    // Update button labels
+    const nextBtn = document.getElementById('next-btn');
+    const prevBtn = document.getElementById('prev-btn');
+    if (idx === 0) {
+      prevBtn.disabled = true;
+      nextBtn.innerHTML = '📋 発表順を見る ▶';
+    } else if (idx === 1) {
+      prevBtn.disabled = false;
+      nextBtn.innerHTML = '🎬 発表をはじめる ▶';
+    } else if (idx === totalSlides - 1) {
+      prevBtn.disabled = false;
+      nextBtn.innerHTML = '🎊 次の発表者へ';
+    } else if (idx === totalSlides - 2) {
+      prevBtn.disabled = false;
+      nextBtn.innerHTML = '🏁 フィナーレ';
+    } else {
+      prevBtn.disabled = false;
+      nextBtn.innerHTML = '次へ ▶';
+    }
+  }
+
+  function nextSlide() {
+    if (currentSlide === totalSlides - 1) {
+      // End slide → go back to order slide for next presenter, reset timer
+      resetTimer();
+      showSlide(1);
+      return;
+    }
+    if (currentSlide === totalSlides - 2) {
+      // Going to end slide - big celebration
+      showSlide(currentSlide + 1);
+      burstConfetti(150);
+      setTimeout(() => burstConfetti(80), 500);
+      setTimeout(() => burstConfetti(60), 1000);
+      return;
+    }
+    // Auto-start timer when entering the first content slide (intro = slide 2)
+    if (currentSlide === 1 && !timerRunning && remainingSec === 300) {
+      toggleTimer();
+    }
+    showSlide(currentSlide + 1);
+  }
+
+  function prevSlide() {
+    if (currentSlide > 0) showSlide(currentSlide - 1);
+  }
+
+  // ===== Timer =====
+  let remainingSec = 300; // 5 minutes
+  let timerRunning = false;
+  let timerInterval = null;
+
+  function fmtTime(s) {
+    const sign = s < 0 ? '-' : '';
+    const abs = Math.abs(s);
+    const m = Math.floor(abs / 60);
+    const ss = abs % 60;
+    return `${sign}${m}:${ss.toString().padStart(2, '0')}`;
+  }
+
+  function updateTimerDisplay() {
+    const display = document.getElementById('timer-display');
+    display.textContent = fmtTime(remainingSec);
+    display.classList.remove('warn', 'danger', 'over');
+    if (remainingSec < 0) display.classList.add('over');
+    else if (remainingSec <= 30) display.classList.add('danger');
+    else if (remainingSec <= 60) display.classList.add('warn');
+    updateTimelineHighlight();
+  }
+
+  function toggleTimer() {
+    const btn = document.getElementById('timer-toggle');
+    if (timerRunning) {
+      clearInterval(timerInterval);
+      timerRunning = false;
+      btn.textContent = '▶ 再開';
+    } else {
+      timerRunning = true;
+      btn.textContent = '⏸ 一時停止';
+      timerInterval = setInterval(() => {
+        remainingSec--;
+        updateTimerDisplay();
+        if (remainingSec === 0) {
+          // Time's up confetti
+          burstConfetti(80);
+        }
+        if (remainingSec === -60) {
+          clearInterval(timerInterval);
+          timerRunning = false;
+          btn.textContent = '▶ 開始';
+        }
+      }, 1000);
+    }
+  }
+
+  function resetTimer() {
+    clearInterval(timerInterval);
+    timerRunning = false;
+    remainingSec = 300;
+    document.getElementById('timer-toggle').textContent = '▶ 開始';
+    updateTimerDisplay();
+  }
+
+  function updateTimelineHighlight() {
+    const elapsed = 300 - remainingSec;
+    document.querySelectorAll('.timeline-item').forEach(item => {
+      const from = +item.dataset.from;
+      const to = +item.dataset.to;
+      if (elapsed >= from && elapsed < to) {
+        item.classList.add('current');
+      } else {
+        item.classList.remove('current');
+      }
+    });
+  }
+
+  // ===== Order slide (presenter status cycling) =====
+  // States: 'wait' (待機) → 'current' (発表中) → 'done' (終了) → 'wait'
+  function cycleOrderCard(card) {
+    if (card.classList.contains('current')) {
+      card.classList.remove('current');
+      card.classList.add('done');
+      card.querySelector('.order-status').textContent = '✓ 終了';
+    } else if (card.classList.contains('done')) {
+      card.classList.remove('done');
+      card.querySelector('.order-status').textContent = '待機';
+    } else {
+      // wait → current (also clear any other 'current' card so only one is highlighted)
+      document.querySelectorAll('.order-card.current').forEach(c => {
+        c.classList.remove('current');
+        c.classList.add('done');
+        c.querySelector('.order-status').textContent = '✓ 終了';
+      });
+      card.classList.add('current');
+      card.querySelector('.order-status').textContent = '🎤 発表中';
+    }
+  }
+  // Wire up clicks
+  document.addEventListener('click', e => {
+    const card = e.target.closest('.order-card');
+    if (card) cycleOrderCard(card);
+  });
+
+  // Keyboard shortcuts
+  document.addEventListener('keydown', e => {
+    if (document.getElementById('screen-lt').classList.contains('active')) {
+      if (e.key === 'ArrowRight' || e.key === ' ') { nextSlide(); e.preventDefault(); }
+      if (e.key === 'ArrowLeft') prevSlide();
+      if (e.key === 't' || e.key === 'T') toggleTimer();
+    } else {
+      if (e.key === 'Enter' || e.key === ' ') {
+        if (!curtainOpened) { openCurtain(); e.preventDefault(); }
+        else if (!kusudamaOpened) { openKusudama(); e.preventDefault(); }
+        else if (curtainOpened && kusudamaOpened) {
+          const btn = document.getElementById('continue-btn');
+          if (btn.classList.contains('show')) { goToLT(); e.preventDefault(); }
+        }
+      }
+    }
+  });
+
+  // Initialize
+  updateTimerDisplay();
+</script>
+</body>
+</html>
